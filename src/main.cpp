@@ -214,6 +214,9 @@ static bool _parse_render_flags(const std::string& arg, int& i) {
 static bool _parse_evidence_flags(const std::string& arg, int& i) {
     if (arg == "--autoshot" && i + 1 < __argc) {
         g_hd2d_autoshot = atoi(__argv[++i]);
+    } else if (arg == "--autoshot-path" && i + 1 < __argc) {
+        extern std::string g_autoshot_path;
+        g_autoshot_path = __argv[++i];
     } else if (arg == "--hidwin") {
         g_window_hidden = true;
     } else if (arg == "--autocontinue") {
@@ -224,6 +227,9 @@ static bool _parse_evidence_flags(const std::string& arg, int& i) {
     } else if (arg == "--theme-preview") {
         g_theme_preview = true;
         g_autocontinue = true;
+    } else if (arg == "--combo-preview" && i + 1 < __argc) {
+        extern int g_combo_preview_stage;
+        g_combo_preview_stage = atoi(__argv[++i]);  // P3-combo: 0/1/2 强制段位取证
     } else {
         return false;
     }

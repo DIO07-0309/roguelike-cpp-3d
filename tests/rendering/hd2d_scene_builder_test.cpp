@@ -17,6 +17,7 @@
 #include "world/special_room_palette.h"
 #include "data/boss_defs.h"
 #include "data/enemy_defs.h"
+#include "rendering3d/combo_vfx_palette.h"
 
 #include <memory>
 #include <vector>
@@ -45,6 +46,29 @@ std::unique_ptr<GameScene> make_scene() {
 // ── A21: 3D 世界标签投影的视口归一化 ──
 // 根因: GetWorldToScreen 按 DPI 放大后的 viewport(1440x960) 返回像素, 但 HUD/
 // E提示/伤害飘字画在 960x640 逻辑 RT → 提示飘到右下、与物品对不齐。
+// P3-combo 闸门: 三段配色两两色差 >60, kind 白名单正确 (非武器不受影响).
+TEST(ComboVfx, TierParsing) {
+    EXPECT_EQ(combo_tier("slash_arc_1"), 0);
+    EXPECT_EQ(combo_tier("smash_impact_2"), 1);
+    EXPECT_EQ(combo_tier("pierce_beam_3"), 2);
+    EXPECT_EQ(combo_tier("boss_warning_ring"), -1);  // 非武器 kind 不受影响
+    EXPECT_EQ(combo_tier("slash_arc_x"), -1);
+}
+
+TEST(ComboVfx, ThreeTintsAreDistinguishable) {
+    Color a = combo_tint(0), b = combo_tint(1), c = combo_tint(2);
+    auto dist = [](Color x, Color y) {
+        return std::abs((int)x.r - y.r) + std::abs((int)x.g - y.g) + std::abs((int)x.b - y.b);
+    };
+    EXPECT_GT(dist(a, b), 60) << "轻/强色差不足";
+    EXPECT_GT(dist(b, c), 60) << "强/重色差不足";
+    EXPECT_GT(dist(a, c), 60) << "轻/重色差不足";
+}
+
+// 红线: 特效尺寸/位置由真实判定几何 (AttackGeometry) 决定, tier 只改颜色,
+// 绝不按段位乘尺寸系数 — 否则特效范围与伤害范围脱节 (用户明确要求).
+// 此契约由"combo_vfx_palette 只导出 tier/tint, 不导出任何 size 系数"静态保证。
+
 TEST(HD2DSceneBuilder, LogicalScreenCoordNormalizesViewport) {
     // 无缩放: viewport 恰为逻辑 RT → 保持原值
     Vector2 a = logical_screen_coord({480.0f, 320.0f}, 960.0f, 640.0f, 960.0f, 640.0f);

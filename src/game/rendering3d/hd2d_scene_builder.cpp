@@ -3,6 +3,7 @@
 // 红线: 只读 gs; 无 gameplay 副作用; 视觉随机只吃 visual_rng (本文件未用随机)
 #include "hd2d_scene_builder.h"
 #include "hd2d_renderer.h"        // G43: anim_time() 统一动画时间源
+#include "combo_vfx_palette.h"    // P3-combo: 三段连击配色/段位 (纯函数)
 #include "game/animation/player_avatar.h"
 #include "hd2d_scene_view.h"   // G12-4: 只读场景视图
 #include "world/game_map.h"
@@ -1146,6 +1147,10 @@ static void fx_append_effect(const Effect& e, std::vector<HD2DDrawItem>& out) {
         item.kind = HD2DDrawItem::Kind::FX_QUAD;
         item.size = e.radius * 0.6f;
     }
+    // P3-combo: 武器连击特效只用高对比 tier 色 (覆盖硬编码米白 tint).
+    // 尺寸/位置严格保持 player_controller 按真实判定几何算好的值, 这里绝不改动.
+    const int tier = combo_tier(e.kind.c_str());
+    if (tier >= 0) item.tint = combo_tint(tier);
     item.sort_y = e.world_y;
     out.push_back(item);
 }

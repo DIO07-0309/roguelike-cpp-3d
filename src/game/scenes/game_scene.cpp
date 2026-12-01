@@ -38,6 +38,7 @@
 #include "core/sim/sim_outcome.h"      // P3-redesign: 胜利判定纯函数
 #include "core/sim/sim_redesign_flags.h"  // P3-redesign: 卡死修复开关
 #include "core/sim/sim_tuning.h"          // P3-redesign: 系统性调参旋钮
+#include "rendering3d/combo_preview.h"    // P3-combo: 三段取证 hook
 #include "ai/agents/bt_agent.h"      // G8.1
 #include "event_system.h"
 #include "event_bus.h"
@@ -2998,6 +2999,12 @@ bool GameScene::_render_hd2d_frame(int sw, int sh, float shake_ox, float shake_o
             // 渲染重构才能做逐字节回归 (原 13 处动画直调墙钟 GetTime())
             if (g_anim_time_override >= 0.0f)
                 hd2d.set_anim_time_override(g_anim_time_override);
+            // P3-combo 取证: 强制段位斩击特效 (仅 --combo-preview N; 正常游戏 no-op)
+            if (g_combo_preview_stage >= 0 && player) {
+                combo_preview_inject(active_effects,
+                    player->entity.rect.x + player->entity.rect.width / 2,
+                    player->entity.rect.y + player->entity.rect.height / 2);
+            }
             // G40: 流派视野偏移 (BuildTheme::camera.zoom_offset, 此前死数据)
             hd2d.set_camera_zoom(_presentation.get_theme().camera.zoom_offset);
             hd2d.render_frame(hd2d_view());
