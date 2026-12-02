@@ -1133,6 +1133,20 @@ static bool fx_apply_effect_group(const Effect& e, HD2DDrawItem& item, float fx_
     return false;
 }
 
+// P3-combo: 从 Effect 的真实判定几何构造攻击弧 DrawItem.
+static HD2DDrawItem fx_make_arc(const Effect& e, const HD2DDrawItem& base, float fx_height) {
+    HD2DDrawItem arc = base;
+    arc.kind = HD2DDrawItem::Kind::FX_ARC_3D;
+    arc.size = e.range_px;                 // 真实判定 range, 不乘表现系数
+    arc.fan_angle = combo_direction_angle((int)e.direction);
+    arc.fx_shape = e.hit_shape;
+    arc.fx_width = e.width_px;
+    // +8 仅抬升渲染高度避免地板遮挡; x/z 判定范围不变
+    arc.world_pos = {e.origin.x, fx_height + 8.0f, e.origin.y};
+    arc.sort_y = e.world_y;
+    return arc;
+}
+
 static void fx_append_effect(const Effect& e, std::vector<HD2DDrawItem>& out) {
     HD2DDrawItem item;
     float fx_height = 8.0f;
@@ -1147,10 +1161,17 @@ static void fx_append_effect(const Effect& e, std::vector<HD2DDrawItem>& out) {
         item.kind = HD2DDrawItem::Kind::FX_QUAD;
         item.size = e.radius * 0.6f;
     }
-    // P3-combo: 武器连击特效只用高对比 tier 色 (覆盖硬编码米白 tint).
-    // 尺寸/位置严格保持 player_controller 按真实判定几何算好的值, 这里绝不改动.
+    // P3-combo: 武器连击特效 — tier 色 + 按真实判定几何画形状.
+    // 尺寸/位置取 AttackGeometry 原值 (player_controller stamp), 绝不乘系数.
     const int tier = combo_tier(e.kind.c_str());
-    if (tier >= 0) item.tint = combo_tint(tier);
+    if (tier >= 0) {
+        item.tint = combo_tint(tier);
+        if (e.hit_shape >= 1 && e.hit_shape <= 3) {
+            const HD2DDrawItem arc = fx_make_arc(e, item, fx_height);
+            if (e.kind.rfind("slash_arc_", 0) == 0) item = arc;  // 圆环→真实形状
+            else out.push_back(arc);  // stage2: 保留冲击波 + 叠加胶囊
+        }
+    }
     item.sort_y = e.world_y;
     out.push_back(item);
 }

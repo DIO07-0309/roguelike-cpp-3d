@@ -52,6 +52,43 @@ inline bool _fx_beam_in_view(const HD2DDrawItem& item, Vector3 focus) {
         || (fabsf(item.end_pos.x - focus.x) <= kFxCullMargin
             && fabsf(item.end_pos.z - focus.z) <= kFxCullMargin);
 }
+
+// ── P3-combo: 攻击弧形状绘制 (raylib 高级 API; 裸 rlGL 在本 fx pass 不提交几何) ──
+// 旋转贴地矩形: DrawPlane 长边沿 +X, rlRotatef(+θ,Y) 把 +X 转向 -Z, 故取 -angle.
+static void _arc_plane(Vector2 center, float y, float length, float width,
+                       float angle_rad, Color tint) {
+    rlPushMatrix();
+    rlTranslatef(center.x, y, center.y);
+    rlRotatef(-angle_rad * RAD2DEG, 0.0f, 1.0f, 0.0f);
+    DrawPlane({0, 0, 0}, {length, width}, tint);
+    rlPopMatrix();
+}
+
+// CAPSULE 判定 = 线段 origin→tip + 半径 (hit_detect_capsule 同公式).
+static void _arc_capsule(const HD2DDrawItem& item, Vector2 origin, Vector2 fwd) {
+    const float y = item.world_pos.y;
+    const float radius = item.fx_width;
+    const Vector2 mid = {origin.x + fwd.x * item.size * 0.5f,
+                         origin.y + fwd.y * item.size * 0.5f};
+    _arc_plane(mid, y, item.size, radius * 2.0f, item.fan_angle, item.tint);
+    DrawCylinder({origin.x, y, origin.y}, radius, radius, 0.6f, 16, item.tint);
+    DrawCylinder({origin.x + fwd.x * item.size, y, origin.y + fwd.y * item.size},
+                 radius, radius, 0.6f, 16, item.tint);
+}
+
+// SECTOR 判定 = 半径 + 半角 (hit_detect_sector 同公式): 窄矩形沿弧辐射拼接.
+static void _arc_sector(const HD2DDrawItem& item, Vector2 origin) {
+    const float half = item.fx_width * DEG2RAD;
+    const int slices = 7;
+    const float step = 2.0f * half / slices;
+    const float slice_w = 2.0f * item.size * sinf(step * 0.5f);
+    for (int i = 0; i < slices; ++i) {
+        const float a = item.fan_angle - half + step * (i + 0.5f);
+        const Vector2 mid = {origin.x + cosf(a) * item.size * 0.5f,
+                             origin.y + sinf(a) * item.size * 0.5f};
+        _arc_plane(mid, item.world_pos.y, item.size, slice_w, a, item.tint);
+    }
+}
 }  // namespace
 
 HD2DRenderer& HD2DRenderer::inst() {
@@ -423,7 +460,7 @@ void HD2DRenderer::_classify_draw_items() {
     _decal_buf.clear(); _stair_buf.clear(); _telegraph_buf.clear();
     _link_buf.clear(); _portal_buf.clear(); _door_buf.clear();
     _icon_buf.clear(); _projectile_buf.clear(); _billboard_buf.clear();
-    _fx_quad_buf.clear(); _fx_ring_buf.clear(); _fx_beam_buf.clear();
+    _fx_quad_buf.clear(); _fx_ring_buf.clear(); _fx_arc_buf.clear(); _fx_beam_buf.clear();
     _fx_explosion_buf.clear(); _lava_floor_buf.clear(); _floor_buf.clear();
     _wall_buf.clear(); _ambient_mote_buf.clear(); _fx_particle_buf.clear();
     _model_buf.clear();
@@ -444,6 +481,7 @@ void HD2DRenderer::_classify_draw_items() {
                 break;
             case HD2DDrawItem::Kind::FX_QUAD:         _fx_quad_buf.push_back(&item); break;
             case HD2DDrawItem::Kind::FX_RING_3D:      _fx_ring_buf.push_back(&item); break;
+            case HD2DDrawItem::Kind::FX_ARC_3D:       _fx_arc_buf.push_back(&item); break;
             case HD2DDrawItem::Kind::FX_BEAM_3D:      _fx_beam_buf.push_back(&item); break;
             case HD2DDrawItem::Kind::FX_EXPLOSION_3D: _fx_explosion_buf.push_back(&item); break;
             case HD2DDrawItem::Kind::FLOOR_TILE:
@@ -898,6 +936,8 @@ void HD2DRenderer::_draw_fx_pass() {
     _draw_fx_particles_batch();
     for (const auto* item : _fx_ring_buf)
         if (_fx_in_view(*item, _camera_focus)) _draw_fx_ring_3d(*item);
+    for (const auto* item : _fx_arc_buf)
+        if (_fx_in_view(*item, _camera_focus)) _draw_fx_arc_3d(*item);
     for (const auto* item : _fx_beam_buf)
         if (_fx_beam_in_view(*item, _camera_focus)) _draw_fx_beam_3d(*item);
     for (const auto* item : _fx_explosion_buf)
@@ -935,6 +975,22 @@ void HD2DRenderer::_draw_fx_ring_3d(const HD2DDrawItem& item) {
     shadow.a = 80;
     DrawCylinder({pos.x, 0.5f, pos.z},
                  radius * 0.7f, radius * 0.7f, 0.2f, 48, shadow);
+}
+
+// P3-combo: 按真实判定几何画攻击弧 (尺寸全部来自 item.size = AttackGeometry.range_px).
+void HD2DRenderer::_draw_fx_arc_3d(const HD2DDrawItem& item) {
+    const Vector2 origin = {item.world_pos.x, item.world_pos.z};
+    const float ang = item.fan_angle;
+    const Vector2 fwd = {cosf(ang), sinf(ang)};
+    if (item.fx_shape == 2) {  // RECTANGLE: 长=range, 全宽=width
+        const Vector2 mid = {origin.x + fwd.x * item.size * 0.5f,
+                             origin.y + fwd.y * item.size * 0.5f};
+        _arc_plane(mid, item.world_pos.y, item.size, item.fx_width, ang, item.tint);
+    } else if (item.fx_shape == 3) {
+        _arc_capsule(item, origin, fwd);
+    } else if (item.fx_shape == 1) {
+        _arc_sector(item, origin);
+    }
 }
 
 void HD2DRenderer::_draw_fx_beam_3d(const HD2DDrawItem& item) {

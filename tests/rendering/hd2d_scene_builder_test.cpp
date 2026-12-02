@@ -18,9 +18,11 @@
 #include "data/boss_defs.h"
 #include "data/enemy_defs.h"
 #include "rendering3d/combo_vfx_palette.h"
+#include "rendering3d/combo_geometry.h"
 
 #include <memory>
 #include <vector>
+#include <cmath>
 
 // main.cpp 中的字体全局在测试中桩化 (与 floor_lifecycle_test.cpp 一致)
 Font g_font = {0};
@@ -67,7 +69,32 @@ TEST(ComboVfx, ThreeTintsAreDistinguishable) {
 
 // 红线: 特效尺寸/位置由真实判定几何 (AttackGeometry) 决定, tier 只改颜色,
 // 绝不按段位乘尺寸系数 — 否则特效范围与伤害范围脱节 (用户明确要求).
-// 此契约由"combo_vfx_palette 只导出 tier/tint, 不导出任何 size 系数"静态保证。
+// 此契约由"stamp 取 geo 原值 + palette 不导出 size 系数"静态保证.
+
+TEST(ComboVfx, DirectionAngleMapping) {
+    const float kPi = std::acos(-1.0f);
+    EXPECT_FLOAT_EQ(combo_direction_angle(3), 0.0f);            // RIGHT
+    EXPECT_FLOAT_EQ(combo_direction_angle(0), kPi / 2.0f);      // DOWN
+    EXPECT_FLOAT_EQ(combo_direction_angle(2), kPi);             // LEFT
+    EXPECT_FLOAT_EQ(combo_direction_angle(1), -kPi / 2.0f);     // UP
+}
+
+TEST(ComboVfx, StampGeometryOnlyForWeaponArcs) {
+    AttackGeometry geo;
+    geo.shape = HitShape::RECTANGLE;
+    geo.range_px = 64.0f;
+    geo.width_px = 25.6f;
+    geo.origin = {100.0f, 200.0f};
+    Effect arc; arc.kind = "slash_arc_1";
+    Effect warning; warning.kind = "boss_warning_ring";
+    std::vector<Effect> effects = {arc, warning};
+    stamp_weapon_geometry(effects, geo);
+    EXPECT_EQ(effects[0].hit_shape, 2);
+    EXPECT_FLOAT_EQ(effects[0].range_px, 64.0f);
+    EXPECT_FLOAT_EQ(effects[0].width_px, 25.6f);
+    EXPECT_FLOAT_EQ(effects[0].origin.x, 100.0f);
+    EXPECT_EQ(effects[1].hit_shape, 0);  // 非武器零影响
+}
 
 TEST(HD2DSceneBuilder, LogicalScreenCoordNormalizesViewport) {
     // 无缩放: viewport 恰为逻辑 RT → 保持原值

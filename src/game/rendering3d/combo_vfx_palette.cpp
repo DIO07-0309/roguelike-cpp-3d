@@ -1,5 +1,15 @@
 #include "combo_vfx_palette.h"
 #include <cstring>
+#include <cmath>
+
+float combo_direction_angle(int direction) {
+    // Direction: DOWN=0 UP=1 LEFT=2 RIGHT=3 (entity.h), 与 _forward_vec 同源.
+    const float kPi = std::acos(-1.0f);
+    if (direction == 1) return -kPi / 2.0f;  // UP
+    if (direction == 0) return kPi / 2.0f;   // DOWN
+    if (direction == 2) return kPi;          // LEFT
+    return 0.0f;                              // RIGHT (default)
+}
 
 int combo_tier(const char* kind) {
     static const char* families[] = {"slash_arc_", "smash_impact_", "whip_arc_",

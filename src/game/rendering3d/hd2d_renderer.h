@@ -54,6 +54,7 @@ struct HD2DDrawItem {
                       FX_RING_3D,                    // A10: 3D 光环
                       FX_BEAM_3D,                    // A10: 3D 光束
                       FX_EXPLOSION_3D,            // A10: 3D 爆炸
+                      FX_ARC_3D,                  // P3-combo: 按真实判定几何绘制的攻击弧
                       MODEL3D };                   // A14: 真 3D 模型 (NPC/道具低模)
     Kind kind = Kind::FLOOR_TILE;
     int tile_x = 0;                 // 世界 tile 坐标 (32px/格)
@@ -76,6 +77,9 @@ struct HD2DDrawItem {
     // ── M6-v2b: Boss 扇形预警 (CONE_FAN) ──
     float fan_angle = 0.0f;        // 朝向 (弧度; x/z 平面)
     float fan_half_deg = 45.0f;    // 半角 (度)
+    // ── P3-combo: 攻击弧真实判定几何 (FX_ARC_3D) ──
+    int fx_shape = 0;              // HitShape: 1=SECTOR 2=RECTANGLE 3=CAPSULE
+    float fx_width = 0.0f;         // SECTOR=半角(度) / RECTANGLE=全宽 / CAPSULE=半径 (px)
     bool is_lava = false;          // M6-v2c: FLOOR_TILE 为 LAVA → 岩浆 shader
     Vector2 trail_dir = {0, 0};   // M6-v2d: PROJECTILE_BODY 速度向量 px/s (拖尾)
     int door_state = 0;           // M6-v2h: DOOR_PANEL 四态 (DoorState 枚举值)
@@ -190,6 +194,7 @@ private:
     // 与 _draw_scene 同样的浪费。一并收进单趟分类。
     std::vector<const HD2DDrawItem*> _fx_quad_buf;
     std::vector<const HD2DDrawItem*> _fx_ring_buf;
+    std::vector<const HD2DDrawItem*> _fx_arc_buf;   // P3-combo: 真实判定形状攻击弧
     std::vector<const HD2DDrawItem*> _fx_beam_buf;
     std::vector<const HD2DDrawItem*> _fx_explosion_buf;
     std::vector<const HD2DDrawItem*> _lava_floor_buf;
@@ -280,6 +285,7 @@ private:
     void _draw_fx_quad(const HD2DDrawItem& item);
     void _draw_fx_particles_batch();         // G5.5: 3D 粒子单批 (替逐颗 DrawSphere)
     void _draw_fx_ring_3d(const HD2DDrawItem& item);     // A10: 3D 光环
+    void _draw_fx_arc_3d(const HD2DDrawItem& item);      // P3-combo: 真实判定形状攻击弧
     void _draw_fx_beam_3d(const HD2DDrawItem& item);     // A10: 3D 光束
     void _draw_fx_explosion_3d(const HD2DDrawItem& item); // A10: 3D 爆炸
     void _draw_weather_particles(class Game::WeatherSystem& weather);  // 天气粒子

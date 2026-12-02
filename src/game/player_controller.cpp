@@ -26,6 +26,7 @@
 #include "reward_manager.h"
 #include "systems/first_hint.h"      // G10.8-B4: 首遇提示
 #include "relic_progression.h"
+#include "rendering3d/combo_geometry.h"  // P3-combo: 攻击特效盖真实判定几何
 #include <cmath>
 #include <algorithm>
 
@@ -773,6 +774,8 @@ void PlayerController::_weapon_attack(GameScene& gs, Player& p) {
     WeaponVFXContext ctx{gs, vfx, p, px, py, stage, stage_geo,
                          stage_geo.direction.x, stage_geo.direction.y, results};
     _dispatch_weapon_vfx(ctx, (int)wt);
+    // P3-combo: 盖真实判定几何 (尺寸取 stage_geo 原值, 不乘表现系数).
+    stamp_weapon_geometry(vfx.effects, stage_geo);
     for (auto& e : vfx.effects) gs.active_effects.push_back(e);
     vfx.effects.clear();
     if (results.empty()) return; // whiff: VFX + shake played

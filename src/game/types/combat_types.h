@@ -58,6 +58,12 @@ struct Effect {
     // 弹道轨迹线 / 攻击范围环都是 gameplay 电报, 缩放会让玩家误判危险范围。
     // 仅"纯装饰"特效才置 true。
     bool themed = false;
+    // P3-combo: 真实攻击判定几何 (player_controller stamp; hit_shape=0 表示无几何, 走原特效路径).
+    // 仅武器连击特效会填; 尺寸严格取 AttackGeometry, 不乘任何表现系数.
+    int hit_shape = 0;          // HitShape: 1=SECTOR 2=RECTANGLE 3=CAPSULE
+    float width_px = 0.0f;      // SECTOR=半角(度) / RECTANGLE=全宽(px) / CAPSULE=半径(px)
+    float range_px = 0.0f;      // 真实判定主尺寸 (px)
+    Vector2 origin{};           // 攻击原点 (世界 px), 3D 映射 (x, height, y)
 };
 
 // ── Relic ── (intentionally kept in combat_system.h — field types differ from shared types)
