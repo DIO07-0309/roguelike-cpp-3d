@@ -759,10 +759,12 @@ void PlayerController::_weapon_attack(GameScene& gs, Player& p) {
     // Feedback always, even on whiff
     p.combo.hit(gs.game_time);
     p._last_attack_time = gs.game_time;
-    // Stage-specific shake: stage0=light, stage1=medium, stage2=heavy
-    static const float stage_shake[] = {3.0f, 6.0f, 14.0f};
-    float s = (stage >= 0 && stage < 3) ? stage_shake[stage] : 3.0f;
-    gs._presentation.trigger_shake(s);
+    // 空挥只表达"挥了", 强度必须低于命中反馈, 且走与命中同构的流派缩放出口.
+    // 此前 {3,6,14} 的 stage2=14 经 max 合并会压过命中档 (3/4/5/8) 造成倒挂.
+    // 各段空挥均严格低于命中档 (命中 3/3/4), 保证"命中 > 空挥"的手感层次.
+    static const float stage_shake[] = {2.0f, 2.0f, 3.0f};
+    float s = (stage >= 0 && stage < 3) ? stage_shake[stage] : 2.0f;
+    gs._presentation.trigger_shake(s * gs._presentation.get_theme().camera.shake_scale);
     // G9: Per-weapon per-stage VFX (comprehensive)
     VFXServer vfx;
     float px = p.entity.rect.x + p.entity.rect.width/2;
@@ -990,6 +992,11 @@ void PlayerController::_apply_post_hit(const WeaponVFXContext& ctx) {
     if (ctx.stage == 2) {
         first_hint(ctx.gs, "combo_stage3",
                    "三段连击完成!", "连续普攻: 轻→强→最重, 第三段伤害最高");
+        // P3-combo 切片3: 三段命中专属飘字 (复用 DamageFloat.label 绘制路径, 零签名改动).
+        for (const auto& r : ctx.results) {
+            ctx.gs._presentation.spawn_label(r.hit_point.x, r.hit_point.y - 22.0f,
+                                             "重击!", Color{255, 90, 40, 255}, 0.55f);
+        }
     }
 
     ctx.gs._gameplay.flow.mark_combat();

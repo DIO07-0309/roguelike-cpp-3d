@@ -7,7 +7,7 @@
 struct CombatFeelSystem {
     // ── G5.7: HitStop tuning (juicier) ──
     static constexpr float LIGHT_HIT     = 0.030f;
-    static constexpr float HEAVY_HIT     = 0.075f;
+    static constexpr float HEAVY_HIT     = 0.09f;   // 三段重击: 明确压过暴击 0.07, 击杀仍最高
     static constexpr float BOSS_HIT      = 0.10f;
     static constexpr float CRITICAL_HIT  = 0.07f;
     static constexpr float KILL_SLOWMO   = 0.14f;

@@ -1,10 +1,12 @@
 # 三段连击视觉差异化 — 设计文档
 
-> 日期：2026-11-30 · 状态：**已实现并审图通过（颜色分层 + 真实判定形状）** · 用户目标：**实战中一眼分清三段连击的轻/强/重，且特效范围严格对应判定范围**
+> 日期：2026-11-30 · 状态：**已实现并审图通过（颜色分层 + 真实判定形状 + 打击感分段）** · 用户目标：**实战中一眼分清三段连击的轻/强/重，且特效范围严格对应判定范围**
 >
 > **最终结论（2026-12-02）**：切片 1 颜色分层（冷银白/亮金/橙红）+ 切片 2 按真实判定几何画形状（矩形/扇形/胶囊）全部达成——对照图 `art_src/preview/combo_shapes_final.png` 三段形状与配色一眼可辨。尺寸严格取 `AttackGeometry` 原值（`range_px`/`width_px`），不乘任何表现系数。
 >
-> **切片 2 技术曲折与根因**：初版用裸 rlGL 三角扇 / `DrawTriangle3D` / 默认纹理 / flush / depth 配方全部不可见；对照实验证明 raylib 高级 API（`DrawPlane`/`DrawCube`/`DrawCylinder`）在 fx pass 全部可见。根因 = 裸 rlGL 绕过 raylib 批次管理（`rlCheckRenderBatchLimit`），在 fx pass 堆积大量 DrawCylinder 顶点后几何未提交。最终改用 `DrawPlane` + 矩阵栈旋转拼形状（SECTOR 窄片辐射 / RECTANGLE 单矩形 / CAPSULE 矩形+两端圆盘），审图通过。切片 3（打击感分段）按用户决定放弃。
+> **切片 2 技术曲折与根因**：初版用裸 rlGL 三角扇 / `DrawTriangle3D` / 默认纹理 / flush / depth 配方全部不可见；对照实验证明 raylib 高级 API（`DrawPlane`/`DrawCube`/`DrawCylinder`）在 fx pass 全部可见。根因 = 裸 rlGL 绕过 raylib 批次管理（`rlCheckRenderBatchLimit`），在 fx pass 堆积大量 DrawCylinder 顶点后几何未提交。最终改用 `DrawPlane` + 矩阵栈旋转拼形状（SECTOR 窄片辐射 / RECTANGLE 单矩形 / CAPSULE 矩形+两端圆盘），审图通过。
+
+> **切片 3 打击感分段（2026-12-03 实现）**：① 空挥震屏从 `{3,6,14}` 降为 `{2,2,3}` 并统一乘 `theme.camera.shake_scale`，消除 `trigger_shake` 的 max 合并让 stage2 空挥(14)压过命中档(3/4/5/8)的倒挂；② `HEAVY_HIT` 0.075→0.09，三段顿帧明确压过暴击 0.07 且低于击杀 0.14（升级顿帧共用此常量，同步变长 15ms，语义自洽）；③ stage2 命中时 `spawn_label("重击!")`，复用已有 `DamageFloat.label` 绘制路径，零签名改动。
 >
 > **用户红线（2026-12-01）**：特效尺寸/形状必须与真实伤害判定范围一致，不能为差异化乱乘系数/乱画。切片 1 初版的 `combo_size_scale`（×0.85/1.3/2.0）已撤销——它破坏了 `player_controller` 按 `AttackGeometry` 算好的半径。差异化只靠**颜色** + **按真实形状画**（非改尺寸）。
 

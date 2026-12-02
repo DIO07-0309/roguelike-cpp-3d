@@ -70,6 +70,13 @@ TEST(CombatFeel, ExactValuesPerTier) {
     EXPECT_NEAR(s, CombatFeelSystem::SHAKE_MEDIUM, 1e-6f);
 }
 
+TEST(CombatFeel, StageThreeFreezeBeatsCritButNotKill) {
+    // 三段重击顿帧必须明确压过暴击 (旧 0.075 vs 0.07 只差 5ms, 不可感知),
+    // 但仍低于击杀 — 用户拍板的"重但克制"层级.
+    EXPECT_GT(CombatFeelSystem::HEAVY_HIT, CombatFeelSystem::CRITICAL_HIT);
+    EXPECT_LT(CombatFeelSystem::HEAVY_HIT, CombatFeelSystem::KILL_SLOWMO);
+}
+
 TEST(CombatFeel, StageOneIsLightTier) {
     // 段位 1 (二段) 与 0 同为轻档 — 只有三段 (stage==2) 才是重击
     float f0 = 0.0f, s0 = 0.0f, f1 = 0.0f, s1 = 0.0f;
