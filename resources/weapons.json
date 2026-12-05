@@ -84,7 +84,7 @@
           "hit_frame": 0.1,
           "cancel_window": 0.6,
           "vfx_recipe": "melee_hit",
-          "camera_shake": 2,
+          "camera_shake": 1.5,
           "sfx": "slash"
         },
         {
@@ -98,7 +98,7 @@
           "hit_frame": 0.1,
           "cancel_window": 0.5,
           "vfx_recipe": "melee_hit",
-          "camera_shake": 2.5,
+          "camera_shake": 1.8,
           "sfx": "slash"
         },
         {
@@ -111,7 +111,7 @@
           "hit_frame": 0.15,
           "cancel_window": 0.3,
           "vfx_recipe": "skill_slash",
-          "camera_shake": 4,
+          "camera_shake": 2.1,
           "sfx": "melee"
         }
       ],
@@ -176,7 +176,7 @@
           "hit_frame": 0.09,
           "cancel_window": 0.6,
           "vfx_recipe": "melee_hit",
-          "camera_shake": 2.5,
+          "camera_shake": 1.6,
           "sfx": "slash"
         },
         {
@@ -190,7 +190,7 @@
           "hit_frame": 0.09,
           "cancel_window": 0.5,
           "vfx_recipe": "melee_hit",
-          "camera_shake": 3,
+          "camera_shake": 1.9,
           "sfx": "slash"
         },
         {
@@ -204,7 +204,7 @@
           "hit_frame": 0.14,
           "cancel_window": 0.3,
           "vfx_recipe": "skill_slash",
-          "camera_shake": 5,
+          "camera_shake": 2.2,
           "sfx": "melee"
         }
       ],
@@ -269,7 +269,7 @@
           "hit_frame": 0.08,
           "cancel_window": 0.7,
           "vfx_recipe": "melee_hit",
-          "camera_shake": 3,
+          "camera_shake": 1.7,
           "sfx": "slash"
         },
         {
@@ -283,7 +283,7 @@
           "hit_frame": 0.08,
           "cancel_window": 0.6,
           "vfx_recipe": "melee_hit",
-          "camera_shake": 3.5,
+          "camera_shake": 2.0,
           "sfx": "slash"
         },
         {
@@ -297,7 +297,7 @@
           "hit_frame": 0.12,
           "cancel_window": 0.4,
           "vfx_recipe": "skill_slash",
-          "camera_shake": 6,
+          "camera_shake": 2.3,
           "sfx": "melee"
         }
       ],
@@ -362,7 +362,7 @@
           "hit_frame": 0.07,
           "cancel_window": 0.7,
           "vfx_recipe": "melee_hit",
-          "camera_shake": 4,
+          "camera_shake": 1.8,
           "sfx": "slash"
         },
         {
@@ -376,7 +376,7 @@
           "hit_frame": 0.07,
           "cancel_window": 0.6,
           "vfx_recipe": "melee_hit",
-          "camera_shake": 4.5,
+          "camera_shake": 2.1,
           "sfx": "slash"
         },
         {
@@ -390,7 +390,7 @@
           "hit_frame": 0.1,
           "cancel_window": 0.4,
           "vfx_recipe": "skill_slash",
-          "camera_shake": 8,
+          "camera_shake": 2.4,
           "sfx": "melee"
         }
       ],
@@ -455,7 +455,7 @@
           "hit_frame": 0.22,
           "cancel_window": 0.3,
           "vfx_recipe": "skill_slash",
-          "camera_shake": 6,
+          "camera_shake": 1.8,
           "sfx": "melee"
         },
         {
@@ -469,7 +469,7 @@
           "hit_frame": 0.12,
           "cancel_window": 0.5,
           "vfx_recipe": "melee_hit",
-          "camera_shake": 3,
+          "camera_shake": 2.1,
           "sfx": "slash"
         },
         {
@@ -482,7 +482,7 @@
           "hit_frame": 0.3,
           "cancel_window": 0.2,
           "vfx_recipe": "boss_cone_attack",
-          "camera_shake": 14,
+          "camera_shake": 2.4,
           "sfx": "melee"
         }
       ],
@@ -547,7 +547,7 @@
           "hit_frame": 0.2,
           "cancel_window": 0.3,
           "vfx_recipe": "skill_slash",
-          "camera_shake": 7,
+          "camera_shake": 1.9,
           "sfx": "melee"
         },
         {
@@ -561,7 +561,7 @@
           "hit_frame": 0.11,
           "cancel_window": 0.5,
           "vfx_recipe": "melee_hit",
-          "camera_shake": 3.5,
+          "camera_shake": 2.2,
           "sfx": "slash"
         },
         {
@@ -574,7 +574,7 @@
           "hit_frame": 0.28,
           "cancel_window": 0.2,
           "vfx_recipe": "boss_cone_attack",
-          "camera_shake": 16,
+          "camera_shake": 2.5,
           "sfx": "melee"
         }
       ],
@@ -639,7 +639,7 @@
           "hit_frame": 0.18,
           "cancel_window": 0.4,
           "vfx_recipe": "skill_slash",
-          "camera_shake": 8,
+          "camera_shake": 2.0,
           "sfx": "melee"
         },
         {
@@ -653,7 +653,7 @@
           "hit_frame": 0.1,
           "cancel_window": 0.5,
           "vfx_recipe": "melee_hit",
-          "camera_shake": 4,
+          "camera_shake": 2.3,
           "sfx": "slash"
         },
         {
@@ -666,7 +666,7 @@
           "hit_frame": 0.26,
           "cancel_window": 0.3,
           "vfx_recipe": "boss_cone_attack",
-          "camera_shake": 18,
+          "camera_shake": 2.6,
           "sfx": "melee"
         }
       ],
@@ -731,7 +731,7 @@
           "hit_frame": 0.16,
           "cancel_window": 0.4,
           "vfx_recipe": "skill_slash",
-          "camera_shake": 10,
+          "camera_shake": 2.1,
           "sfx": "melee"
         },
         {
@@ -745,7 +745,7 @@
           "hit_frame": 0.09,
           "cancel_window": 0.6,
           "vfx_recipe": "melee_hit",
-          "camera_shake": 5,
+          "camera_shake": 2.4,
           "sfx": "slash"
         },
         {
@@ -758,7 +758,7 @@
           "hit_frame": 0.24,
           "cancel_window": 0.3,
           "vfx_recipe": "boss_cone_attack",
-          "camera_shake": 22,
+          "camera_shake": 2.7,
           "sfx": "melee"
         }
       ],
@@ -824,7 +824,7 @@
           "hit_frame": 0.12,
           "cancel_window": 0.5,
           "vfx_recipe": "melee_hit",
-          "camera_shake": 3,
+          "camera_shake": 2.0,
           "sfx": "slash"
         },
         {
@@ -837,7 +837,7 @@
           "hit_frame": 0.1,
           "cancel_window": 0.5,
           "vfx_recipe": "melee_hit",
-          "camera_shake": 3.5,
+          "camera_shake": 2.3,
           "sfx": "slash"
         },
         {
@@ -850,7 +850,7 @@
           "hit_frame": 0.2,
           "cancel_window": 0.2,
           "vfx_recipe": "skill_chain_lightning",
-          "camera_shake": 5,
+          "camera_shake": 2.6,
           "sfx": "melee"
         }
       ],
@@ -916,7 +916,7 @@
           "hit_frame": 0.11,
           "cancel_window": 0.5,
           "vfx_recipe": "melee_hit",
-          "camera_shake": 3.5,
+          "camera_shake": 2.1,
           "sfx": "slash"
         },
         {
@@ -929,7 +929,7 @@
           "hit_frame": 0.09,
           "cancel_window": 0.5,
           "vfx_recipe": "melee_hit",
-          "camera_shake": 4,
+          "camera_shake": 2.4,
           "sfx": "slash"
         },
         {
@@ -942,7 +942,7 @@
           "hit_frame": 0.18,
           "cancel_window": 0.2,
           "vfx_recipe": "skill_chain_lightning",
-          "camera_shake": 6,
+          "camera_shake": 2.7,
           "sfx": "melee"
         }
       ],
@@ -1008,7 +1008,7 @@
           "hit_frame": 0.1,
           "cancel_window": 0.6,
           "vfx_recipe": "melee_hit",
-          "camera_shake": 4,
+          "camera_shake": 2.2,
           "sfx": "slash"
         },
         {
@@ -1021,7 +1021,7 @@
           "hit_frame": 0.08,
           "cancel_window": 0.6,
           "vfx_recipe": "melee_hit",
-          "camera_shake": 4.5,
+          "camera_shake": 2.5,
           "sfx": "slash"
         },
         {
@@ -1034,7 +1034,7 @@
           "hit_frame": 0.16,
           "cancel_window": 0.3,
           "vfx_recipe": "skill_chain_lightning",
-          "camera_shake": 7,
+          "camera_shake": 2.8,
           "sfx": "melee"
         }
       ],
@@ -1101,7 +1101,7 @@
           "hit_frame": 0.09,
           "cancel_window": 0.6,
           "vfx_recipe": "melee_hit",
-          "camera_shake": 5,
+          "camera_shake": 2.3,
           "sfx": "slash"
         },
         {
@@ -1115,7 +1115,7 @@
           "hit_frame": 0.07,
           "cancel_window": 0.6,
           "vfx_recipe": "melee_hit",
-          "camera_shake": 5.5,
+          "camera_shake": 2.6,
           "sfx": "slash"
         },
         {
@@ -1128,7 +1128,7 @@
           "hit_frame": 0.14,
           "cancel_window": 0.3,
           "vfx_recipe": "skill_chain_lightning",
-          "camera_shake": 9,
+          "camera_shake": 2.8,
           "sfx": "melee"
         }
       ],
@@ -1192,7 +1192,7 @@
           "hit_frame": 0.15,
           "cancel_window": 0.5,
           "vfx_recipe": "skill_fireball",
-          "camera_shake": 2,
+          "camera_shake": 1.5,
           "sfx": "bolt"
         },
         {
@@ -1205,7 +1205,7 @@
           "hit_frame": 0.15,
           "cancel_window": 0.4,
           "vfx_recipe": "skill_fireball",
-          "camera_shake": 3,
+          "camera_shake": 1.8,
           "sfx": "bolt"
         },
         {
@@ -1219,7 +1219,7 @@
           "hit_frame": 0.3,
           "cancel_window": 0.1,
           "vfx_recipe": "skill_fireball",
-          "camera_shake": 10,
+          "camera_shake": 2.1,
           "sfx": "bolt"
         }
       ],
@@ -1283,7 +1283,7 @@
           "hit_frame": 0.14,
           "cancel_window": 0.5,
           "vfx_recipe": "skill_fireball",
-          "camera_shake": 2.5,
+          "camera_shake": 1.6,
           "sfx": "bolt"
         },
         {
@@ -1296,7 +1296,7 @@
           "hit_frame": 0.14,
           "cancel_window": 0.4,
           "vfx_recipe": "skill_fireball",
-          "camera_shake": 3.5,
+          "camera_shake": 1.9,
           "sfx": "bolt"
         },
         {
@@ -1310,7 +1310,7 @@
           "hit_frame": 0.28,
           "cancel_window": 0.1,
           "vfx_recipe": "skill_fireball",
-          "camera_shake": 12,
+          "camera_shake": 2.2,
           "sfx": "bolt"
         }
       ],
@@ -1374,7 +1374,7 @@
           "hit_frame": 0.13,
           "cancel_window": 0.6,
           "vfx_recipe": "skill_fireball",
-          "camera_shake": 3,
+          "camera_shake": 1.7,
           "sfx": "bolt"
         },
         {
@@ -1387,7 +1387,7 @@
           "hit_frame": 0.13,
           "cancel_window": 0.5,
           "vfx_recipe": "skill_fireball",
-          "camera_shake": 4,
+          "camera_shake": 2.0,
           "sfx": "bolt"
         },
         {
@@ -1401,7 +1401,7 @@
           "hit_frame": 0.26,
           "cancel_window": 0.1,
           "vfx_recipe": "skill_fireball",
-          "camera_shake": 14,
+          "camera_shake": 2.3,
           "sfx": "bolt"
         }
       ],
@@ -1465,7 +1465,7 @@
           "hit_frame": 0.12,
           "cancel_window": 0.6,
           "vfx_recipe": "skill_fireball",
-          "camera_shake": 4,
+          "camera_shake": 1.8,
           "sfx": "bolt"
         },
         {
@@ -1478,7 +1478,7 @@
           "hit_frame": 0.12,
           "cancel_window": 0.5,
           "vfx_recipe": "skill_fireball",
-          "camera_shake": 5,
+          "camera_shake": 2.1,
           "sfx": "bolt"
         },
         {
@@ -1492,7 +1492,7 @@
           "hit_frame": 0.24,
           "cancel_window": 0.1,
           "vfx_recipe": "skill_fireball",
-          "camera_shake": 18,
+          "camera_shake": 2.4,
           "sfx": "bolt"
         }
       ],
@@ -1556,7 +1556,7 @@
           "hit_frame": 0.14,
           "cancel_window": 0.5,
           "vfx_recipe": "melee_hit",
-          "camera_shake": 2.5,
+          "camera_shake": 1.8,
           "sfx": "slash"
         },
         {
@@ -1570,7 +1570,7 @@
           "hit_frame": 0.16,
           "cancel_window": 0.4,
           "vfx_recipe": "skill_slash",
-          "camera_shake": 5,
+          "camera_shake": 2.1,
           "sfx": "slash"
         },
         {
@@ -1584,7 +1584,7 @@
           "hit_frame": 0.22,
           "cancel_window": 0.2,
           "vfx_recipe": "boss_circle_aoe",
-          "camera_shake": 7,
+          "camera_shake": 2.4,
           "sfx": "melee"
         }
       ],
@@ -1648,7 +1648,7 @@
           "hit_frame": 0.13,
           "cancel_window": 0.5,
           "vfx_recipe": "melee_hit",
-          "camera_shake": 3,
+          "camera_shake": 1.9,
           "sfx": "slash"
         },
         {
@@ -1662,7 +1662,7 @@
           "hit_frame": 0.15,
           "cancel_window": 0.4,
           "vfx_recipe": "skill_slash",
-          "camera_shake": 6,
+          "camera_shake": 2.2,
           "sfx": "slash"
         },
         {
@@ -1676,7 +1676,7 @@
           "hit_frame": 0.2,
           "cancel_window": 0.2,
           "vfx_recipe": "boss_circle_aoe",
-          "camera_shake": 8,
+          "camera_shake": 2.5,
           "sfx": "melee"
         }
       ],
@@ -1740,7 +1740,7 @@
           "hit_frame": 0.12,
           "cancel_window": 0.6,
           "vfx_recipe": "melee_hit",
-          "camera_shake": 3.5,
+          "camera_shake": 2.0,
           "sfx": "slash"
         },
         {
@@ -1754,7 +1754,7 @@
           "hit_frame": 0.14,
           "cancel_window": 0.5,
           "vfx_recipe": "skill_slash",
-          "camera_shake": 7,
+          "camera_shake": 2.3,
           "sfx": "slash"
         },
         {
@@ -1767,7 +1767,7 @@
           "hit_frame": 0.18,
           "cancel_window": 0.3,
           "vfx_recipe": "boss_circle_aoe",
-          "camera_shake": 10,
+          "camera_shake": 2.6,
           "sfx": "melee"
         }
       ],
@@ -1831,7 +1831,7 @@
           "hit_frame": 0.11,
           "cancel_window": 0.6,
           "vfx_recipe": "melee_hit",
-          "camera_shake": 4,
+          "camera_shake": 2.1,
           "sfx": "slash"
         },
         {
@@ -1845,7 +1845,7 @@
           "hit_frame": 0.13,
           "cancel_window": 0.5,
           "vfx_recipe": "skill_slash",
-          "camera_shake": 9,
+          "camera_shake": 2.4,
           "sfx": "slash"
         },
         {
@@ -1858,7 +1858,7 @@
           "hit_frame": 0.16,
           "cancel_window": 0.3,
           "vfx_recipe": "boss_circle_aoe",
-          "camera_shake": 12,
+          "camera_shake": 2.7,
           "sfx": "melee"
         }
       ],

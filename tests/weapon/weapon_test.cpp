@@ -4,6 +4,7 @@
 #include "data/weapon_defs.h"
 #include "systems/weapon_component.h"
 #include "systems/hit_detection.h"
+#include "game/combat_feel.h"
 
 // ═══════════════════════════════════════════════════
 // WeaponDef loading tests
@@ -37,6 +38,22 @@ TEST(WeaponDefLoad, All6TypesLoad) {
         auto wt = (WeaponType)i;
         auto list = get_weapon_defs_for_type(wt);
         EXPECT_FALSE(list.empty()) << "No weapons for type " << weapon_type_name(wt);
+    }
+}
+
+TEST(WeaponDefLoad, CameraShakeStaysBelowHitTier) {
+    ASSERT_TRUE(load_weapon_defs("resources/weapons.json"));
+    // 空挥震幅取 camera_shake; 必须严格低于最小命中档 (SHAKE_LIGHT),
+    // 否则 trigger_shake 的 max 合并会重现"空挥压命中"倒挂.
+    for (int t = 0; t < (int)WeaponType::COUNT; ++t) {
+        for (const WeaponDef* def : get_weapon_defs_for_type((WeaponType)t)) {
+            ASSERT_NE(def, nullptr);
+            for (int s = 0; s < def->stage_count; ++s) {
+                EXPECT_GE(def->stages[s].camera_shake, 1.5f) << def->id;
+                EXPECT_LT(def->stages[s].camera_shake,
+                          CombatFeelSystem::SHAKE_LIGHT) << def->id;
+            }
+        }
     }
 }
 

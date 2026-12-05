@@ -760,11 +760,12 @@ void PlayerController::_weapon_attack(GameScene& gs, Player& p) {
     // Feedback always, even on whiff
     p.combo.hit(gs.game_time);
     p._last_attack_time = gs.game_time;
-    // 空挥只表达"挥了", 强度必须低于命中反馈, 且走与命中同构的流派缩放出口.
-    // 此前 {3,6,14} 的 stage2=14 经 max 合并会压过命中档 (3/4/5/8) 造成倒挂.
-    // 各段空挥均严格低于命中档 (命中 3/3/4), 保证"命中 > 空挥"的手感层次.
-    static const float stage_shake[] = {2.0f, 2.0f, 3.0f};
-    float s = (stage >= 0 && stage < 3) ? stage_shake[stage] : 2.0f;
+    // 空挥只表达"挥了": 震幅取 weapons.json.camera_shake (已归一化 1.5~2.8,
+    // 严格低于命中档 3/3/4), 保留 21 把武器的相对差异, 并走同构流派缩放出口.
+    const WeaponDef* shake_def = p.weapon.current_def();
+    float s = 2.0f;
+    if (shake_def && stage >= 0 && stage < shake_def->stage_count)
+        s = shake_def->stages[stage].camera_shake;
     gs._presentation.trigger_shake(s * gs._presentation.get_theme().camera.shake_scale);
     // G9: Per-weapon per-stage VFX (comprehensive)
     VFXServer vfx;
