@@ -3,6 +3,8 @@
 #include "sim_diagnostics.h"  // P3: 卡死诊断聚合
 #include "attack_diagnostics.h"  // P3-redesign: 攻击链路诊断
 #include <cstdio>
+#include <cstdlib>
+#include <cctype>
 #include <fstream>
 #include <algorithm>
 #include <nlohmann/json.hpp>
@@ -127,7 +129,29 @@ bool SimRunner::should_restart() const {
     return _current_run < _cfg.runs;
 }
 
+// P0: --sim-build 解析 — 支持 BuildType 序号(1-12)与枚举名(大小写不敏感).
+static int _build_type_from_id(const std::string& id) {
+    if (id.empty()) return 0;
+    char* tail = nullptr;
+    const long num = std::strtol(id.c_str(), &tail, 10);
+    if (tail && *tail == '\0' && num >= 1 && num <= 12) return (int)num;
+    static const char* names[] = {
+        "berserker", "fire_mage", "poison_master", "time_master", "support",
+        "projectile", "ice_mage", "lightning_mage", "bleed_blade",
+        "shadow_striker", "juggernaut", "summon_lord"
+    };
+    std::string lower = id;
+    std::transform(lower.begin(), lower.end(), lower.begin(), ::tolower);
+    for (int i = 0; i < 12; ++i)
+        if (lower == names[i]) return i + 1;
+    return 0;  // 无法解析 → NONE (随机), 与旧行为一致
+}
+
 int SimRunner::next_build_type() const {
+    if (_cfg.fixed_build) {
+        const int forced = _build_type_from_id(_cfg.fixed_build_id);
+        if (forced > 0) return forced;
+    }
     if (!_all_builds || _all_builds_next >= 12) return 0; // NONE = random
     return _all_builds_next + 1; // BuildType 1-12
 }

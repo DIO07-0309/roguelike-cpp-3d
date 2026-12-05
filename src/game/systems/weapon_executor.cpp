@@ -423,7 +423,10 @@ static void _crossbow_normal(Player* p, const AttackStageDef& st,
     }
     bool dc = false;
     if (stage_idx == 1) {
-        for (float spread = -15.0f; spread <= 15.0f; spread += 15.0f) {
+        // 散布角取 weapons.json stage.width (crossbow 四档 15/16/17/18 度);
+        // 旧硬编码 ±15° 让稀有→传说弩的散布差异完全不存在.
+        const float step = (st.width > 0.1f) ? st.width : 15.0f;
+        for (float spread = -step; spread <= step + 0.5f; spread += step) {
             float rad = spread * 3.14159f / 180.0f;
             float ca = cosf(rad), sa = sinf(rad);
             Projectile p2;

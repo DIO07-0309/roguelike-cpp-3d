@@ -6,6 +6,7 @@
 #include "core/sim/sim_redesign_flags.h"  // P3-redesign: sim 数值调整开关
 #include "core/sim/sim_tuning.h"          // P3-redesign: 系统性调参旋钮
 #include "relic_progression.h"
+#include "systems/first_hint.h"   // P0: 首次获得圣物提示
 #include "floor_manager.h"
 #include "scene_tree.h"
 #include "core/logger.h"
@@ -150,6 +151,7 @@ void GameSceneCombat::_grant_boss_drops(Monster* m) {
         if (def) {
             _s._presentation.room_msg = "RELIC:" + def->name;
             g_relic_archive.mark_obtained(chosen, rarity_level(def->rarity));
+            first_hint(_s, "relic_first", "圣物已加入收藏", "按 R 查看效果与收集进度");
             EventBus::inst().emit(GameEventType::RELIC_GAIN, _s.player.get(),
                                   rarity_level(def->rarity), 0.0f, chosen.c_str());
         }

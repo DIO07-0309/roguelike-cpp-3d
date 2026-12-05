@@ -584,6 +584,7 @@ void PlayerController::_gamble_spin() {
             // 20% Key
             RewardManager::grant_key(*gs.player, 1);
             gs.gamble_result_msg = "获得了一把钥匙！";
+            first_hint(gs, "gold_key", "钥匙可开启锁门与宝箱", "按 E 交互，留意地图上的门");
         } else if (roll < 95) {
             // 10% Gold return
             RewardManager::grant_gold(*gs.player, 10);

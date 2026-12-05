@@ -307,6 +307,13 @@ static void _emit_door_item(HD2DDrawItem& item, const GameMap* map, int tx, int 
     item.kind = HD2DDrawItem::Kind::DOOR_PANEL;
     item.height = TILE_SIZE * 1.05f;
     item.door_state = (int)map->door_state_at(tx, ty);
+    // P0: 未触发的挑战房入口门显示紫封印 — 仅 DrawItem 视觉覆盖;
+    // GameMap tile 状态与可通行性完全不变 (E 交互仍按 CLOSED 处理).
+    const SpecialRoom* sr = map->get_special_room_at(tx, ty);
+    if (sr && sr->type == SpecialRoomType::CHALLENGE && !sr->triggered &&
+        item.door_state == (int)DoorState::CLOSED) {
+        item.door_state = (int)DoorState::SEALED;
+    }
     const char* door_id = "door.closed";
     switch ((DoorState)item.door_state) {
         case DoorState::OPEN:   door_id = "door.open";   break;

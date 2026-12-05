@@ -96,14 +96,20 @@ const nlohmann::json* run_at(const nlohmann::json& report, size_t i) {
 //   归因验证: 临时移除守卫配置后 seed 4242 完全恢复旧基线 (run1=4/14/196/spear,
 //   run2=5/18/145/dagger, run3=2/4/45/sword), 故确系守卫接入所致, 非环境漂移。
 //   run0 (指定 build 局) 不受影响。
+// ═ P0 弩散布角兑现基线更新 (2026-12-05) ═
+//   weapons.json stage.width 此前解析后零消费, crossbow_normal 硬编码 ±15°;
+//   本批改为按 JSON 取散布 (common/rare/epic/legendary = 15/16/17/18°).
+//   固定 seed run0 恰为 crossbow_legendary, 散布 ±15→±18 使命中下降:
+//   floor 12→8, kills 60→35, damage 4974→1881; run1-3 非弩武器逐字节不变。
+//   归因验证: 临时撤销散布角改动后 seed 4242 完全恢复旧基线 (golden PASS)。
 TEST(GoldenBaseline, FixedSeedOutcomeIsMatchesBaseline) {
     const nlohmann::json r = run_sim_report(4, 4242u);
     ASSERT_TRUE(r.contains("runs")) << "report 缺少 runs 字段";
     ASSERT_GE(r["runs"].size(), 4u) << "sim 未产出 4 局";
 
-    const int    base_floor[] = {12, 12, 3, 15};
-    const int    base_kills[] = {60, 55, 10, 76};
-    const long   base_dmg[]   = {4974, 3456, 78, 5836};
+    const int    base_floor[] = {8, 12, 3, 15};
+    const int    base_kills[] = {35, 55, 10, 76};
+    const long   base_dmg[]   = {1881, 3456, 78, 5836};
     const char*  base_weapon[] = {"crossbow_legendary", "spear_common",
                                   "dagger_common", "sword_common"};
 

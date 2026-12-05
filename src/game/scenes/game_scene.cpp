@@ -519,6 +519,9 @@ void GameScene::_ensure_rest_fountain(const FloorConfig* fcfg) {
 void GameScene::_setup_floor_visuals(int floor) {
     // M4f: biome palette → 地图 (程序化像素纹理基色)
     const BiomeDef* biome = get_biome_for_floor(floor);
+    const BiomeDef* prev_biome = get_biome_for_floor(floor - 1);
+    if (biome && prev_biome && biome->id != prev_biome->id)
+        first_hint(*this, "biome_shift", "群系已变化", "新群系有专属怪物与地形");
     game_map->set_palette(biome ? &biome->palette : nullptr);
     game_map->set_biome_id(biome ? biome->id.c_str() : "");   // M5-A: 群系贴图选择
     // G11.2: 氛围层 — 本群系 ambient 粒子配置 (监狱尘埃/火山余烬/深渊幽光)
@@ -551,6 +554,7 @@ void GameScene::_spawn_boss_floor(int floor) {
     boss_intro_color = get_boss_visual_color(bdef->visual_id);
     boss_intro_visual = bdef->visual_id;   // M5-C: 立绘 key 派生用
     state = GameState::BOSS_INTRO;
+    first_hint(*this, "boss_hp_bar", "Boss 拥有专属血条与阶段", "注意地面预警，翻滚可躲开大招");
 
     // D4 Step5.5: BossNarrative覆盖intro对话
     BuildType bt = calculate_build(player.get()).identify();
@@ -1329,6 +1333,7 @@ void GameScene::_tick_player_fov() {
             if (ch && tx >= ch->rx && tx < ch->rx + ch->rw &&
                 ty >= ch->ry && ty < ch->ry + ch->rh) {
                 _challenge.on_player_entered();
+                first_hint(*this, "challenge_portal", "挑战房已开启", "清完三波敌人可获得奖励");
             }
         }
         if (tx != _last_player_tile_x || ty != _last_player_tile_y) {
@@ -2249,7 +2254,8 @@ void GameScene::_collect_sim_stats() {
 
     if (sim.should_restart()) {
         // G7.4: all-builds rotation
-        if (sim.all_builds()) g_sim_build_type = sim.next_build_type();
+        if (sim.all_builds() || sim.fixed_build())
+            g_sim_build_type = sim.next_build_type();  // P0: --sim-build 固定流派生效
         // G27: 走 change_scene 管线, 不直调 new_game() — 见 _restart_sim_run
         _restart_sim_run();
     } else {
@@ -2882,6 +2888,7 @@ void GameScene::_check_floor_transition() {
                                  _boss.battle_report, g_relic_archive.collection_pct());
         _flow.on_game_clear();
     } else {
+        first_hint(*this, "stairs_descend", "已深入下一层", "层数越深，怪物越强");
         enter_floor(next);
     }
 }
@@ -3255,6 +3262,17 @@ void GameScene::_collect_minimap_markers(MinimapInput& mm) {
         mm.stairs_marker.visible = true;
         mm.stairs_marker.color = Color{230, 210, 70, 255};  // 黄 — 楼梯
         mm.stairs_marker.type = MinimapMarker::Type::STAIRS;
+    }
+    // P0: 已发现的特殊房 — 只读 special_rooms, 无新状态 (数据源见探索体验审计 §6.2).
+    for (const auto& room : game_map->special_rooms) {
+        if (!room.discovered) continue;
+        MinimapMarker mark;
+        mark.tx = room.cx;
+        mark.ty = room.cy;
+        mark.visible = true;
+        mark.color = MinimapRenderer::color_for_special_room(room.type);
+        mark.type = MinimapMarker::Type::SPECIAL_ROOM;
+        mm.markers.push_back(mark);
     }
 }
 

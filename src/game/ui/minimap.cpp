@@ -33,6 +33,24 @@ Color MinimapRenderer::color_for_tile(TileType t, bool visible) {
     return base;
 }
 
+// P0: 11 类特殊房各有可辨颜色 — 让小地图真正支撑探索路线决策.
+Color MinimapRenderer::color_for_special_room(SpecialRoomType type) {
+    switch (type) {
+        case SpecialRoomType::ALTAR:      return {190, 120, 255, 255};
+        case SpecialRoomType::TREASURE:   return {255, 200, 60, 255};
+        case SpecialRoomType::FOUNTAIN:   return {100, 200, 255, 255};
+        case SpecialRoomType::SHOP:       return {80, 220, 200, 255};
+        case SpecialRoomType::BLACKSMITH: return {255, 140, 60, 255};
+        case SpecialRoomType::LIBRARY:    return {160, 140, 255, 255};
+        case SpecialRoomType::GAMBLER:    return {255, 120, 180, 255};
+        case SpecialRoomType::SHRINE:     return {255, 240, 180, 255};
+        case SpecialRoomType::SECRET:     return {180, 140, 220, 255};
+        case SpecialRoomType::LANDMARK:   return {120, 220, 180, 255};
+        case SpecialRoomType::CHALLENGE:  return {255, 80, 80, 255};
+    }
+    return {200, 200, 200, 255};
+}
+
 // 未探索 → 不绘制
 bool MinimapRenderer::should_draw_tile(const GameMap& map, int tx, int ty) {
     return map.isExplored(tx, ty);
@@ -51,6 +69,12 @@ bool MinimapRenderer::should_show_stairs(const GameMap& map, int tx, int ty) {
 // 实体（怪/物品）：仅当前 is_visible 才显示，离开视野消失
 bool MinimapRenderer::should_show_entity(const GameMap& map, int tx, int ty) {
     return map.isVisible(tx, ty);
+}
+
+bool MinimapRenderer::should_show_marker(const GameMap& map, const MinimapMarker& m) {
+    if (m.type == MinimapMarker::Type::SPECIAL_ROOM)
+        return should_show_stairs(map, m.tx, m.ty);  // 发现后永久地标
+    return should_show_entity(map, m.tx, m.ty);      // 实体仅当前视野
 }
 
 // 主绘制
@@ -86,9 +110,9 @@ void MinimapRenderer::draw(const GameMap& map, const MinimapInput& input,
         _draw_marker(input.boss_marker, panel);
     if (should_show_stairs(map, input.stairs_marker.tx, input.stairs_marker.ty))
         _draw_marker(input.stairs_marker, panel);
-    // 实体标记（仅当前可见的怪物/物品）
+    // 实体标记：怪/物品仅当前视野; 特殊房是发现后永久地标 (同楼梯).
     for (const auto& m : input.markers)
-        if (should_show_entity(map, m.tx, m.ty)) _draw_marker(m, panel);
+        if (should_show_marker(map, m)) _draw_marker(m, panel);
 
     // 玩家（恒显）
     DrawRectangleRec(tile_to_screen(input.player_tx, input.player_ty, panel), WHITE);
@@ -115,6 +139,10 @@ void MinimapRenderer::_draw_marker(const MinimapMarker& m, Rectangle panel) cons
         case MinimapMarker::Type::ITEM:
             marker_size = 8.0f;
             marker_color = Color{50, 200, 50, 255};
+            break;
+        case MinimapMarker::Type::SPECIAL_ROOM:
+            marker_size = 9.0f;
+            marker_color = m.color;   // 按房间类型着色 (color_for_special_room)
             break;
         case MinimapMarker::Type::MONSTER:
         default:

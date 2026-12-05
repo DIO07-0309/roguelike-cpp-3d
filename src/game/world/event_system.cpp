@@ -4,6 +4,9 @@
 #include "combat_system.h"
 #include "floor_config.h"
 #include "build_score.h"
+#include "core/event_bus.h"       // P0: 圣物发放补发 RELIC_GAIN
+#include "core/event_types.h"
+#include "relic_progression.h"    // P0: g_relic_archive + rarity_level
 #include "core/logger.h"
 
 // ============================================================
@@ -267,6 +270,14 @@ static std::string grant_random_relic(Player* player, const char* suffix) {
     if (avail.empty()) return "";
     std::string ch = avail[rng() % avail.size()];
     player->add_relic(ch, PersistenceScope::FLOOR);
+    // 与 RewardManager::grant_relic 同构: 补归档 + RELIC_GAIN, 否则商人/诅咒/NPC/宝箱
+    // 等 7 处发放的圣物不计入收藏进度, 也不推进 AttackEvolution.
+    const RelicDef* def = get_relic_def(ch);
+    if (def) {
+        g_relic_archive.mark_obtained(ch, rarity_level(def->rarity));
+        EventBus::inst().emit(GameEventType::RELIC_GAIN, player,
+                              rarity_level(def->rarity), 0.0f, ch.c_str());
+    }
     std::string s = std::string("RELIC:") + get_relic_def(ch)->name;
     if (suffix) s += suffix;
     return s;

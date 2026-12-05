@@ -171,6 +171,7 @@ public:
     uint32_t current_seed() const { return _cfg.seed_start + (uint32_t)_current_run * 1234567u; }
     // G7.4: all-builds rotation
     bool all_builds() const { return _all_builds; }
+    bool fixed_build() const { return _cfg.fixed_build; }  // P0: --sim-build 是否生效
     void set_all_builds(bool v) { _all_builds = v; }
     int  next_build_type() const;
 

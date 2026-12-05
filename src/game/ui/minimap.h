@@ -1,5 +1,6 @@
 #pragma once
 #include "game_map.h"
+#include "world/special_room.h"   // P0: 特殊房小地图标记
 #include "raylib.h"
 #include <vector>
 #include <utility>
@@ -21,7 +22,7 @@ struct MinimapMarker {
     int tx = -1, ty = -1;              // 标记的 tile 坐标；-1 表示无
     bool visible = false;              // 当前是否应绘制 （Boss: 最后已知位置且已探索）
     Color color = WHITE;               // 标记颜色
-    enum class Type { MONSTER, BOSS, STAIRS, ITEM } type = Type::MONSTER; // 标记类型
+    enum class Type { MONSTER, BOSS, STAIRS, ITEM, SPECIAL_ROOM } type = Type::MONSTER; // 标记类型
 };
 
 struct MinimapInput {
@@ -38,6 +39,8 @@ public:
     static Rectangle tile_to_screen(int tx, int ty, Rectangle panel);
     // tile 类型 → 小地图颜色（0=未探索不绘制）
     static Color color_for_tile(TileType t, bool visible);
+    // 特殊房类型 → 小地图颜色 (纯函数, 便于契约测试)
+    static Color color_for_special_room(SpecialRoomType type);
     // 未探索 → 不绘制（返回 null 色）
     static bool should_draw_tile(const GameMap& map, int tx, int ty);
 
@@ -46,6 +49,8 @@ public:
     static bool should_show_boss(const GameMap& map, int tx, int ty);
     static bool should_show_stairs(const GameMap& map, int tx, int ty);
     static bool should_show_entity(const GameMap& map, int tx, int ty);
+    // 标记显示过滤: 特殊房=发现后永久, 怪/物品=仅当前视野
+    static bool should_show_marker(const GameMap& map, const MinimapMarker& m);
 
     // ---- 主绘制 ----
     void draw(const GameMap& map, const MinimapInput& input, Rectangle panel) const;
