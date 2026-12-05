@@ -3196,6 +3196,21 @@ void GameScene::_render_ui_overlays(int sw, int sh) {
     // Batch 3I: Teleport fade overlay (full-screen black)
     _renderer.draw_teleport_fade(sw, sh, _teleport_fade_timer, _portal_fade_in);
 
+    // P1: BuildTheme.screen 死数据接线 — 边缘染色 + 暗角强度, 让流派有画面性格.
+    const ScreenFXModifier& sfx = _presentation.get_theme().screen;
+    if (sfx.edge_tint.a > 0) {
+        constexpr int kEdge = 6;
+        DrawRectangle(0, 0, sw, kEdge, sfx.edge_tint);
+        DrawRectangle(0, sh - kEdge, sw, kEdge, sfx.edge_tint);
+        DrawRectangle(0, 0, kEdge, sh, sfx.edge_tint);
+        DrawRectangle(sw - kEdge, 0, kEdge, sh, sfx.edge_tint);
+    }
+    if (sfx.vignette_strength > 0.0f) {
+        const Color vg = {20, 15, 30, (unsigned char)(sfx.vignette_strength * 255.0f)};
+        const int band = (int)(sh * sfx.vignette_strength * 0.35f);
+        DrawRectangleGradientV(0, 0, sw, band, vg, {vg.r, vg.g, vg.b, 0});
+        DrawRectangleGradientV(0, sh - band, sw, band, {vg.r, vg.g, vg.b, 0}, vg);
+    }
     if (challenge_choice_active) {
         _renderer.draw_challenge_choice(sw, sh, challenge_choice_cursor,
             ChallengeRoomController::boss_wave_hint(_challenge_pity_streak).c_str());

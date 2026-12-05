@@ -11,6 +11,7 @@
 #include "core/service_locator.h"        // G10.7-fix: 时停演出音效
 #include "game/audio/audio_server.h"
 #include <cmath>
+#include <cstdio>
 
 MirrorCombatDirector::MirrorCombatDirector() = default;
 
@@ -121,7 +122,12 @@ void MirrorCombatDirector::_switch_to_slot(const MirrorWeaponSlot& slot) {
         _stage_ranges[i] = slot.ranges[i];
     }
     _combo_stage = 0;   // 换武器重置连招
+    // P1: 武器切换也要让玩家看见 (此前只有 LOG_INFO, 招牌"它在适应我"不可感知).
+    char callout[96];
+    snprintf(callout, sizeof(callout), "回响: 「换成%s — 让你尝尝被克制的滋味」",
+             weapon_type_name((WeaponType)slot.type));
     LOG_INFO("[MIRROR] 武器切换 → %s", weapon_type_name((WeaponType)slot.type));
+    _emit_callout(callout, 2.5f);
 }
 
 // 战术 → 期望武器族, 切换冷却 2.5s 防抖 (独立于战术冷却)

@@ -74,7 +74,7 @@ void RelicAcquisitionVfx::process_queue(std::vector<Effect>& out) {
     if (g_pending.empty()) return;
     for (const auto& p : g_pending) {
         auto it = g_map.find(p.id);
-        if (it == g_map.end()) continue;  // un-mapped relic → no演出
+        if (it == g_map.end()) continue;  // un-mapped relic → no演出 (契约由测试锁定)
         const Mapping& m = it->second;
         VFXServer vfx;
         std::size_t before = vfx.effects.size();
