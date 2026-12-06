@@ -630,6 +630,7 @@ private:
     void _render_mirror_banner_and_freeze(int sw, int sh);
     void _render_boss_cinematic_entrance(int sw, int sh);
     void _render_boss_cinematic_vignette(int sw, int sh);
+    void _render_relic_cinematic(int sw, int sh);  // P2b5: 高光圣物特写
 
     // M6-v2a: 3D 分支 UI 桥 (vignette + 完整 HUD 参数 + ui_tail)
     void _render_hd2d_ui_bridge(int sw, int sh);

@@ -230,6 +230,9 @@ static bool _parse_evidence_flags(const std::string& arg, int& i) {
     } else if (arg == "--combo-preview" && i + 1 < __argc) {
         extern int g_combo_preview_stage;
         g_combo_preview_stage = atoi(__argv[++i]);  // P3-combo: 0/1/2 强制段位取证
+    } else if (arg == "--relic-preview") {
+        extern bool g_relic_preview;
+        g_relic_preview = true;  // P2b5: 强制高光圣物特写取证
     } else {
         return false;
     }

@@ -74,6 +74,9 @@ void PresentationSystemDirector::spawn_relic_trigger(
     if (highlight) {
         trigger_freeze(0.10f);
         trigger_hit_flash(0.18f);
+        relic_cinematic_timer = 1.20f;  // P2b5: 轻量特写
+        relic_cinematic_text = text;
+        relic_cinematic_color = accent;
     }
 }
 
@@ -131,6 +134,7 @@ void PresentationSystemDirector::tick(float dt) {
     if (hit_flash_timer > 0) { hit_flash_timer -= dt; if (hit_flash_timer <= 0) hit_flash_timer = 0; }
     // Room message
     if (room_msg_timer > 0) room_msg_timer -= dt;
+    if (relic_cinematic_timer > 0) relic_cinematic_timer -= dt;  // P2b5
 
     // Damage floats decay + cleanup
     for (auto& df : damage_floats) df.lifetime -= dt;

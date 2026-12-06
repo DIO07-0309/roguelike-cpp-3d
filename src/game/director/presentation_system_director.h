@@ -105,6 +105,10 @@ public:
     // P2: 圣物触发统一反馈 — severity 0=常规 1=高光 2=持续
     void  spawn_relic_trigger(float wx, float wy, const char* text,
                               Color accent, int severity);
+    // P2b5: 高光特写状态 (由 spawn_relic_trigger severity=1 设置, tick 衰减).
+    float relic_cinematic_timer = 0.0f;
+    std::string relic_cinematic_text;
+    Color relic_cinematic_color{255, 190, 80, 255};
 
     // ── G5.8.2: Build Theme ──
     void  set_build_theme(BuildType bt);

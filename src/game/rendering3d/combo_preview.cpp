@@ -2,6 +2,7 @@
 #include "combo_vfx_palette.h"
 
 int g_combo_preview_stage = -1;
+bool g_relic_preview = false;
 
 void combo_preview_inject(std::vector<Effect>& effects, float px, float py) {
     if (g_combo_preview_stage < 0 || g_combo_preview_stage > 2) return;

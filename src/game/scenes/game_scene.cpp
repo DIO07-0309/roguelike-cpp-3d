@@ -3086,6 +3086,13 @@ bool GameScene::_render_hd2d_frame(int sw, int sh, float shake_ox, float shake_o
                     player->entity.rect.x + player->entity.rect.width / 2,
                     player->entity.rect.y + player->entity.rect.height / 2);
             }
+            // P2b5 取证: 强制高光圣物特写 (仅 --relic-preview; 正常游戏 no-op)
+            if (g_relic_preview) {
+                _presentation.spawn_relic_trigger(
+                    player ? player->entity.rect.x : 0.0f,
+                    player ? player->entity.rect.y : 0.0f,
+                    "保命触发!", Color{255, 190, 80, 255}, 1);
+            }
             // G40: 流派视野偏移 (BuildTheme::camera.zoom_offset, 此前死数据)
             hd2d.set_camera_zoom(_presentation.get_theme().camera.zoom_offset);
             hd2d.render_frame(hd2d_view());
@@ -3259,6 +3266,21 @@ void GameScene::_render_ui_tail(int sw, int sh) {
     _render_boss_cinematic_vignette(sw, sh);
 }
 
+void GameScene::_render_relic_cinematic(int sw, int sh) {
+    if (_presentation.relic_cinematic_timer <= 0 || !g_font_loaded) return;
+    const float a = std::min(1.0f, _presentation.relic_cinematic_timer / 1.20f);
+    DrawRectangle(0, 0, sw, sh, {0, 0, 0, (unsigned char)(150 * a)});
+    constexpr int band = 44;
+    DrawRectangle(0, 0, sw, band, {0, 0, 0, (unsigned char)(180 * a)});
+    DrawRectangle(0, sh - band, sw, band, {0, 0, 0, (unsigned char)(180 * a)});
+    Color c = _presentation.relic_cinematic_color;
+    c.a = (unsigned char)(255 * a);
+    GameRenderer::draw_glow_text(_presentation.relic_cinematic_text.c_str(),
+        sw / 2.0f, sh / 2.0f, 34, c, true);
+    GameRenderer::draw_glow_text("圣物觉醒", sw / 2.0f, sh / 2.0f + 34, 18,
+        {220, 200, 160, (unsigned char)(220 * a)}, true);
+}
+
 void GameScene::_render_ui_overlays(int sw, int sh) {
     // Q4.7: 玩家受击红屏 — 全屏叠加主题 hit_flash_tint (alpha 随计时衰减)
     if (_presentation.hit_flash_timer > 0 && g_font_loaded) {
@@ -3269,6 +3291,7 @@ void GameScene::_render_ui_overlays(int sw, int sh) {
     }
     // Batch 3I: Teleport fade overlay (full-screen black)
     _renderer.draw_teleport_fade(sw, sh, _teleport_fade_timer, _portal_fade_in);
+    _render_relic_cinematic(sw, sh);  // P2b5: 高光圣物特写 (压暗+大字+黑边)
 
     // P1: BuildTheme.screen 死数据接线 — 边缘染色 + 暗角强度, 让流派有画面性格.
     const ScreenFXModifier& sfx = _presentation.get_theme().screen;
