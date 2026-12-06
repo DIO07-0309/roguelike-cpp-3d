@@ -40,6 +40,8 @@ public:
 
     float charm_cd_bonus = 0.0f;
     float charm_power_bonus = 0.0f;
+    float relic_cd_bonus = 0.0f;    // P3a: 当前已应用的圣物加成 (供重算差量)
+    float relic_power_bonus = 0.0f;
 
     std::string _skill_id;     // G3.2: "slash"|"fireball"|... (替代 dynamic_cast 类型判断)
 
@@ -68,6 +70,8 @@ public:
     float remaining_cooldown(double game_time) const;
     void mark_used(double game_time);
     void reset_cooldown() { last_use_time = -999.0f; }  // D8: time_fragment
+    // P3a: 返还部分冷却 (施放后调用, 缩短剩余 CD)
+    void refund_cooldown(float ratio) { last_use_time -= cooldown * ratio; }
     bool can_upgrade() const;
     bool upgrade();
 
@@ -76,6 +80,8 @@ public:
 
     void apply_charm(float cd_bonus, float power_bonus);
     void remove_charm();
+    // P3a: 圣物加成 — 施放时按当前持有重算, 后学技能也能拿到
+    void set_relic_bonus(float cd_bonus, float power_bonus);
 
 protected:
     virtual void _on_level_up();

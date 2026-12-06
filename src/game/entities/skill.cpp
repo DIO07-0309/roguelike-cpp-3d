@@ -165,6 +165,14 @@ void Skill::apply_charm(float cd, float pw) {
     _recalc_cooldown();
 }
 
+void Skill::set_relic_bonus(float cd_bonus, float power_bonus) {
+    charm_cd_bonus += cd_bonus - relic_cd_bonus;
+    charm_power_bonus += power_bonus - relic_power_bonus;
+    relic_cd_bonus = cd_bonus;
+    relic_power_bonus = power_bonus;
+    _recalc_cooldown();
+}
+
 void Skill::remove_charm() {
     charm_cd_bonus = 0; charm_power_bonus = 0;
     _recalc_cooldown();

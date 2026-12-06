@@ -23,6 +23,9 @@ enum class RelicEffectType {
     DEATH_SAVE,       // P2: 致死伤害拦截 (复活/保命)
     ADD_SHIELD,       // P2: 护盾 (吸收伤害)
     DAMAGE_BONUS,     // P2: 出伤加成 (assassin_mark)
+    SKILL_POWER,      // P3a: 技能威力
+    COOLDOWN_REDUCTION, // P3a: 技能冷却缩减
+    COOLDOWN_REFUND,  // P3a: 施放后返还冷却
 };
 
 enum class RelicTarget {

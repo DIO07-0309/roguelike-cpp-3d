@@ -6,6 +6,7 @@
 
 class Player;
 class Monster;
+class Skill;
 
 // G15: 删除无调用方的 API 面 —— on_hit/on_pre_damage/on_hurt 实例版
 // (docs/M1A_1_IMPL_PLAN.md:223-225 计划接线, 实际从未接上; 生产走 static 版),
@@ -17,6 +18,8 @@ public:
     void on_kill(Player* player, Monster* monster,
                  std::vector<Monster*>& all_monsters);
     void on_floor_enter(Player* player);
+    // P3a: 技能施放后返还冷却 (game_time 用于判定哪些技能正在冷却)
+    static void on_skill_cast(Player* player, Skill* skill, double game_time);
 
     // Static entry points (follows ElementResolver pattern)
     static void static_on_hit(Player* player, Monster* target);

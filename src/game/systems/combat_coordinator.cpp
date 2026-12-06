@@ -5,6 +5,7 @@
 #include "skill.h"
 #include "item.h"
 #include "combat_system.h"
+#include "relic_effect_processor.h"  // P3a: 技能施放圣物钩子
 #include "vfx_server.h"
 #include "audio_server.h"
 #include "config.h"
@@ -145,6 +146,7 @@ std::string CombatCoordinator::use_skill(
     // 3) 普通/Heavy 技能
     std::string result = sk->execute(player, mlist, map, is_heavy);
     sk->mark_used(game_time);
+    RelicEffectProcessor::on_skill_cast(player, sk.get(), game_time);  // P3a
     cc_finish_normal_skill(player, sk.get(), is_heavy, game_time,
                            mlist, effects, audio);
     return result;

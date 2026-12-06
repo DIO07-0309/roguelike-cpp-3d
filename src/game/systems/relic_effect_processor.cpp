@@ -3,6 +3,7 @@
 #include "combat_stats.h"
 #include "player.h"
 #include "monster.h"
+#include "entities/skill.h"
 #include <algorithm>
 #include <cmath>
 
@@ -128,6 +129,35 @@ void RelicEffectProcessor::static_on_pre_damage(
             }
         }
     }
+}
+
+// P3a: 技能施放 — 按当前圣物重算加成, 并处理施放后冷却返还.
+void RelicEffectProcessor::on_skill_cast(
+    Player* player, Skill* skill, double game_time) {
+    if (!player || !skill) return;
+    float cd_bonus = 0.0f, power_bonus = 0.0f;
+    for (auto& relic : player->relics) {
+        auto* def = get_relic_def(relic.id);
+        if (!def || def->effects.empty()) continue;
+        for (auto& eff : def->effects) {
+            if (eff.trigger == RelicTrigger::PASSIVE) {
+                if (eff.stat == "cooldown_reduction") cd_bonus += eff.value;
+                else if (eff.stat == "skill_power") power_bonus += eff.value;
+            }
+            if (eff.trigger == RelicTrigger::ON_SKILL_CAST &&
+                eff.type == RelicEffectType::COOLDOWN_REFUND &&
+                ((float)(rng() % 1000) / 1000.0f) <= eff.chance) {
+                if (eff.buff_id == "all_cooling") {
+                    for (auto& s : player->skills.active_skills)
+                        if (s->remaining_cooldown(game_time) > 0.0f)
+                            s->refund_cooldown(eff.value);
+                } else {
+                    skill->refund_cooldown(eff.value);
+                }
+            }
+        }
+    }
+    skill->set_relic_bonus(cd_bonus, power_bonus);
 }
 
 // P2: 玩家受伤减免 + 低血触发 (CombatStats 回调, 所有 take_damage 自动经过).
