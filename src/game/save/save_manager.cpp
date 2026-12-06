@@ -403,6 +403,14 @@ static void _write_buffs(FILE* f, const std::vector<BuffInstance>& buffs) {
     fprintf(f, "\n");
 }
 
+// P2-meta: 本 run 的天赋等级快照 (继续游戏不应用局中新购买).
+static void _write_meta_snapshot(FILE* f, const Player* p) {
+    fprintf(f, "mnl:");
+    for (int i = 0; i < 10; i++)
+        fprintf(f, "%d%s", p->meta_snapshot[i], i < 9 ? "," : "");
+    fprintf(f, "\n");
+}
+
 // B8: 特殊房间状态 + Batch 3A: RUN relics
 static void _write_special_and_relics(FILE* f, uint32_t dungeon_seed,
                                       const std::vector<bool>& special_triggered,
@@ -521,6 +529,7 @@ bool SaveManager::save_game(int slot_id, Player* player, int floor, int max_f,
     _write_buffs(f, player->active_buffs);
     _write_special_and_relics(f, dungeon_seed, special_triggered,
                               special_discovered, player->relics, player->death_save_uses);
+    _write_meta_snapshot(f, player);  // P2-meta: run 天赋快照
     _write_rules_and_quests(f, player, rule_counters, quest_states);
     _write_element_and_mirror(f, player, mirror_prior_alpha, mirror_prior_beta);
 
@@ -580,6 +589,20 @@ static std::unique_ptr<Player> _build_player_full(const SaveTokens& tk) {
     auto p = _build_player_from(tk);
     _parse_relics(tk, p.get());
     p->death_save_uses = tk.getV("dsu", -1);  // P2: 旧档缺省 -1 = 按持有圣物初始化
+    // P2-meta: 旧档无 mnl → 保持 has=false (回退当前值, 兼容) [meta_snapshot 已在 Player 默认值]
+    {
+        const std::string mnl = tk.getS("mnl");
+        if (!mnl.empty()) {
+            int idx = 0; size_t pos = 0;
+            while (idx < 10 && pos <= mnl.size()) {
+                const size_t comma = mnl.find(",", pos);
+                p->meta_snapshot[idx++] = atoi(mnl.substr(pos, comma == std::string::npos ? std::string::npos : comma - pos).c_str());
+                if (comma == std::string::npos) break;
+                pos = comma + 1;
+            }
+            p->has_meta_snapshot = true;
+        }
+    }
     _parse_skill_list(tk, "act", p.get());   // 主动 (G3.2: SkillFactory)
     _parse_skill_list(tk, "pas", p.get());   // 被动 (G3.2: SkillFactory)
     p->attack_evo.level = tk.getV("atl", 1); // G1 Step7 (须早于 apply_all_passives)

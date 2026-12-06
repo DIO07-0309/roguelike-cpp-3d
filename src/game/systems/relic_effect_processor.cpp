@@ -4,6 +4,7 @@
 #include "player.h"
 #include "monster.h"
 #include "entities/skill.h"
+#include "meta_progression.h"  // P2-meta: 局外冷却缩减
 #include <algorithm>
 #include <cmath>
 
@@ -183,6 +184,8 @@ void RelicEffectProcessor::on_skill_cast(
             }
         }
     }
+    // P2-meta: 局外冷却缩减 (permanent_bonus 为负值, 转为正 cd_bonus)
+    cd_bonus += -meta_bonus_for(player, "skill_cd");
     skill->set_relic_bonus(cd_bonus, power_bonus);
 }
 

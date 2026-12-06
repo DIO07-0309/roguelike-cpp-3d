@@ -214,6 +214,8 @@ void GameScene::_sim_goto_scale_player(int start_floor) {
 }
 
 void GameScene::new_game() {
+    // P2-meta: loadout 的初始属性需要局外加成, 故 load 提前到这里.
+    g_meta.load();
     _clear_cross_run_state();
     _create_player_loadout();
     if (!_init_element_choice()) return;   // G10.1: 首次元素选择停在标题
@@ -246,9 +248,14 @@ void GameScene::_create_player_loadout() {
     player = std::make_unique<Player>(TILE_SIZE * 2, TILE_SIZE * 2,
         PLAYER_SPEED, PLAYER_MAX_HP, PLAYER_ATTACK, PLAYER_PDEF, PLAYER_MDEF);
 
+    // P2-meta: 拍快照 + 应用起始加成 (只在新局初始化一次, 不随房间/UI 重放)
+    _snapshot_meta_levels();
+    _apply_meta_starting_bonuses();
+
     // Q3.10: 初始携带治疗药水 — 无自愈系开局遇毒/环境伤害无解 (F1 掉血死)
     // P1-C1: 2瓶→3瓶 — P1-B 基线毒路死亡35%: 毒DOT单次24HP, 2瓶60HP不够对冲2-3次中毒
-    for (int potion_i = 0; potion_i < 3; potion_i++)
+    const int potions = 3 + (int)meta_bonus("potion_start");
+    for (int potion_i = 0; potion_i < potions; potion_i++)
         player->inventory.items.push_back(
             std::make_shared<ConsumableItem>("治疗药水", Rarity::COMMON, "heal", 30));
 }
@@ -291,9 +298,30 @@ void GameScene::_load_meta_and_apply_passives() {
     player->skills.learn(std::move(sk));
 
     // D4.6 Step5: 加载Meta存档 + 重置本局统计
-    g_meta.load();
+    // P2-meta: g_meta.load() 已提前到 new_game 开头 (loadout 需要加成)
     _gameplay.run_stats = RunSummary{};
     player->skills.apply_all_passives(player.get());
+}
+
+// P2-meta: 本 run 的局外加成 — 优先 run 快照, 保证局中购买不改变进行中的一局.
+float GameScene::meta_bonus(const char* id) const {
+    return meta_bonus_for(player.get(), id);  // 快照优先; sim 恒 0
+}
+
+void GameScene::_snapshot_meta_levels() {
+    const std::vector<int> levels = g_meta.levels_snapshot();
+    player->has_meta_snapshot = true;
+    for (int i = 0; i < 10 && i < (int)levels.size(); i++)
+        player->meta_snapshot[i] = levels[i];
+}
+
+// P2-meta: 起始属性类节点 (hp/atk/gold) 只在此处应用一次.
+void GameScene::_apply_meta_starting_bonuses() {
+    const int hp_gain = (int)lroundf((float)PLAYER_MAX_HP * meta_bonus("hp_bonus"));
+    player->combat.max_hp += hp_gain;
+    player->combat.current_hp += hp_gain;
+    player->combat.modifiers["atk_pct"] += meta_bonus("atk_bonus");  // float 路径不截断
+    player->gold = (int)meta_bonus("gold_start");
 }
 
 void GameScene::_enter_start_floor() {

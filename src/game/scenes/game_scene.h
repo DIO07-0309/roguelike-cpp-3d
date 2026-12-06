@@ -302,6 +302,10 @@ public:
     bool _init_element_choice();
     void _seed_sim_run();
     void _load_meta_and_apply_passives();
+    // P2-meta: 本 run 的局外加成 (优先 run 快照; 旧档/无快照回退当前值)
+    float meta_bonus(const char* id) const;
+    void _snapshot_meta_levels();
+    void _apply_meta_starting_bonuses();
     void _enter_start_floor();
     void _autostart_replay_record();
     void _init_sim_agents();

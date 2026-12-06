@@ -15,6 +15,7 @@
 #include "gameplay_system_director.h"
 #include "presentation_system_director.h"
 #include "build_score.h"
+#include "meta_progression.h"  // P2-meta: 局外经验加成
 #include "boss_narrative.h"
 #include "world_state.h"
 #include "relationship_system.h"
@@ -53,6 +54,8 @@ void GameSceneCombat::grantKillXp(Monster* m) {
                         : (int)((XP_PER_KILL_BASE + (int)(m->combat.max_hp * 0.5f))
                                 * g_growth.exp_scale(_s.current_floor));
     if (m->is_elite && !m->is_boss) xp = xp * 3 / 2;
+    // P2-meta: 局外「经验」天赋 (run 快照; sim 恒 0) — 四舍五入避免小经验被截断
+    xp = (int)(xp * (1.0f + meta_bonus_for(_s.player.get(), "exp_bonus")) + 0.5f);
     _s.player->xp += xp;
     bool leveled = false;
     while (_s.player->xp >= _s.player->xp_to_next) {

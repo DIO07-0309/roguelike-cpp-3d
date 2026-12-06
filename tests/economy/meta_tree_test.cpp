@@ -8,6 +8,9 @@
 #include <string>
 
 #include "game/meta_progression.h"
+#include "game/build_score.h"
+#include "game/entities/player.h"
+#include "game/systems/combat_system.h"
 #include "data/meta_node_defs.h"
 
 namespace {
@@ -44,9 +47,11 @@ struct MetaGuard {
 
 TEST(MetaTree, CostFormulaFollowsJson) {
     MetaGuard guard;
-    // meta_nodes.json: hp_bonus cost_base=2 cost_scale=2 → 2,4,6,8,10
-    EXPECT_EQ(g_meta.node_cost("hp_bonus"), 2);
-    EXPECT_EQ(g_meta.node_level("hp_bonus"), 0);
+    // meta_nodes.json: hp_bonus cost_base=2 cost_scale=2, max_level=5
+    // 不假设存档等级为 0 (测试机可能有进度): 断言与当前等级自洽.
+    const int lv = g_meta.node_level("hp_bonus");
+    const int expected = (lv >= 5) ? -1 : 2 + lv * 2;
+    EXPECT_EQ(g_meta.node_cost("hp_bonus"), expected) << "lv=" << lv;
     EXPECT_EQ(g_meta.node_cost("__unknown__"), -1);
 }
 
@@ -99,6 +104,53 @@ TEST(MetaTree, PurchasePersistsAcrossReload) {
     g_meta.load();  // 从磁盘重读
     EXPECT_EQ(g_meta.node_level("crit_bonus"), lv) << "等级未落盘";
     EXPECT_EQ(g_meta.currency().soul_fragments, soul) << "余额与等级不一致";
+}
+
+// run 快照优先: 局中购买不改变本局加成 (旧档无快照才回退当前值).
+TEST(MetaTree, RunSnapshotWinsOverCurrentLevels) {
+    MetaGuard guard;
+    g_meta.add_currency({50, 0, 0});
+    Player p(0, 0, 200, 100, 10, 5, 3);
+    p.has_meta_snapshot = true;
+    const int idx = g_meta.node_index("hp_bonus");
+    ASSERT_GE(idx, 0);
+    p.meta_snapshot[idx] = 5;                       // 本局开始时的等级
+    ASSERT_TRUE(g_meta.purchase_node("hp_bonus"));  // 局中又买了一级
+    EXPECT_EQ(g_meta.node_level("hp_bonus"), 1);     // 账号等级已变
+    EXPECT_FLOAT_EQ(meta_bonus_for(&p, "hp_bonus"), 0.10f) << "必须用快照, 不是当前值";
+    p.has_meta_snapshot = false;                     // 旧档兼容: 回退当前值
+    EXPECT_FLOAT_EQ(meta_bonus_for(&p, "hp_bonus"), 0.02f);
+}
+
+// Buff 时长只延长增益, 绝不延长中毒/眩晕这类负面效果.
+TEST(MetaTree, BuffDurationOnlyExtendsBeneficialBuffs) {
+    MetaGuard guard;
+    ASSERT_TRUE(load_buff_defs("resources/buffs.json"));
+    Player p(0, 0, 200, 100, 10, 5, 3);
+    p.has_meta_snapshot = true;
+    p.meta_snapshot[g_meta.node_index("buff_dur")] = 2;  // +10%
+    apply_buff(&p, "attack_up", 1);
+    apply_buff(&p, "poison", 1);
+    float up = -1.0f, poison = -1.0f;
+    for (const auto& b : p.active_buffs) {
+        if (b.id == "attack_up") up = b.remaining;
+        if (b.id == "poison")    poison = b.remaining;
+    }
+    ASSERT_GT(up, 0.0f);
+    ASSERT_GT(poison, 0.0f);
+    EXPECT_GT(up, get_buff_def("attack_up")->duration) << "增益应被延长";
+    EXPECT_FLOAT_EQ(poison, get_buff_def("poison")->duration) << "负面效果不得被延长";
+}
+
+// 构筑速度降低成型门槛, 且不改动 int 分数存储.
+TEST(MetaTree, BuildSpeedLowersConfirmationGate) {
+    BuildScore bs;
+    bs.add(BuildTag::MELEE, 4);
+    bs.add(BuildTag::COMBO, 2);
+    EXPECT_EQ(bs.identify(), BuildType::NONE) << "默认门槛下不该成型";
+    bs.speed_scale = 1.5f;  // +50% 构筑速度
+    EXPECT_EQ(bs.identify(), BuildType::BERSERKER) << "高构筑速度应更早确认";
+    EXPECT_EQ(bs.get(BuildTag::MELEE), 4) << "不得改动原始分数";
 }
 
 TEST(MetaTree, ReadonlyRejectsPurchaseAndBonus) {

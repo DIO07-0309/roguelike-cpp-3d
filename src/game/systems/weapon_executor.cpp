@@ -14,6 +14,7 @@
 #include "core/event_bus.h"
 #include "combat/element_resolver.h"  // G10.3
 #include "systems/relic_effect_processor.h"  // M1A.1
+#include "meta_progression.h"                // P2-meta: 局外暴击率加成
 #include "systems/collision_utils.h"
 #include "ai/player_behavior/player_behavior_recorder.h" // F15.1
 #include <algorithm>
@@ -65,6 +66,7 @@ static int _calc_weapon_dmg(const Player* p, const Monster* target,
     int dmg = (int)(base * stage_mult);
     int combo_idx = p->weapon.combo_index();
     float crit_chance = combo_idx >= 2 ? 0.30f : combo_idx == 1 ? 0.15f : 0.05f;
+    crit_chance += meta_bonus_for(p, "crit_bonus");  // P2-meta (sim 恒 0)
     if ((rng() % 1000) < (int)(crit_chance * 1000.0f)) { dmg *= 2; is_crit = true; }
     return std::max(1, dmg);
 }

@@ -46,6 +46,10 @@ public:
     std::vector<RelicInstance> relics;        // B11: 局内圣物 (跨楼层持续)
     // P2: 保命圣物剩余次数 (-1=尚未按持有圣物初始化; 存档持久化, 读档不重置)
     int death_save_uses = -1;
+    // P2-meta: 本 run 开始时的天赋等级快照 (档内 mnl:)。局中购买不改变本 run;
+    // 旧档无 mnl 时 has_meta_snapshot=false, 回退当前 MetaSystem 值。
+    int  meta_snapshot[10] = {0};
+    bool has_meta_snapshot = false;
     Inventory inventory;
     SkillManager skills;
     AttackType attack_type = AttackType::PHYSICAL;

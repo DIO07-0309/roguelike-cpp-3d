@@ -5,6 +5,7 @@
 #include "core/logger.h"
 #include "build_score.h"
 #include "relic_progression.h"
+#include "meta_progression.h"  // P2-meta: 局外圣物掉率加成
 #include "reward_manager.h"
 #include <algorithm>
 
@@ -244,6 +245,8 @@ static void _treasure_relic(Player* player, int roll, std::string& msg) {
     float relic_chance = (roll < 10) ? 1.00f : (roll < 40) ? 0.70f : 0.40f;
     if (player_has_relic(player, "merchant_coin"))
         relic_chance = std::min(relic_chance + 0.15f, 0.95f);
+    // P2-meta: 局外「圣物掉落」天赋 (run 快照; sim 恒 0)
+    relic_chance = std::min(relic_chance + meta_bonus_for(player, "relic_bonus"), 0.95f);
     std::string relic_msg = _try_grant_random_relic(player, relic_chance);
     if (!relic_msg.empty()) msg += " " + relic_msg;
 }

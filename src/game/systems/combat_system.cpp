@@ -2,6 +2,7 @@
 // CombatSystem - Buff + find_attack_target implementation
 // ============================================================
 #include "combat_system.h"
+#include "meta_progression.h"  // P2-meta: Buff 时长
 #include "player.h"
 #include "monster.h"
 #include "ai.h"
@@ -268,13 +269,13 @@ static int _count_stacks(const std::vector<BuffInstance>& buffs, const std::stri
 
 static void _apply_impl(std::vector<BuffInstance>& buffs,
     const std::string& id, int stacks, const char* target_name,
-    std::vector<BuffEvent>* events) {
+    std::vector<BuffEvent>* events, float dur_mult = 1.0f) {
     const BuffDef* def = get_buff_def(id);
     if (!def) return;
     for (auto& b : buffs) {
         if (b.id == id) {
             b.stacks = std::min(b.stacks + stacks, def->max_stacks);
-            b.remaining = def->duration;
+            b.remaining = def->duration * dur_mult;
             if (def->tick_interval <= 0.0f) b.tick_timer = 0.0f;
             if (events) events->push_back({BuffEventType::APPLIED, id, target_name, b.stacks, 0});
             return;
@@ -282,7 +283,7 @@ static void _apply_impl(std::vector<BuffInstance>& buffs,
     }
     BuffInstance bi;
     bi.id = id; bi.stacks = std::min(stacks, def->max_stacks);
-    bi.remaining = def->duration;
+    bi.remaining = def->duration * dur_mult;
     bi.tick_timer = (def->tick_interval > 0) ? def->tick_interval : 0.0f;
     buffs.push_back(bi);
     if (events) events->push_back({BuffEventType::APPLIED, id, target_name, bi.stacks, 0});
@@ -329,8 +330,20 @@ static void _tick_impl(std::vector<BuffInstance>& buffs,
 // Public API
 // ============================================================
 
+// P2-meta: 只有增益 buff 吃「Buff 持续」天赋, 负面效果不得被延长.
+static bool _is_beneficial_buff(const std::string& id) {
+    static const char* kGood[] = {"attack_up","berserk","blessing","momentum",
+        "adrenaline","regen","shield","defense_up","growth","stone_skin",
+        "lifesteal","summon_bless","shadow_veil", nullptr};
+    for (int i = 0; kGood[i]; i++) if (id == kGood[i]) return true;
+    return false;
+}
+
 void apply_buff(Player* p, const std::string& id, int stacks, std::vector<BuffEvent>* events) {
-    if (p && p->combat.is_alive) _apply_impl(p->active_buffs, id, stacks, "Player", events);
+    if (!p || !p->combat.is_alive) return;
+    const float dur_mult = _is_beneficial_buff(id)
+        ? 1.0f + meta_bonus_for(p, "buff_dur") : 1.0f;
+    _apply_impl(p->active_buffs, id, stacks, "Player", events, dur_mult);
 }
 void apply_buff(Monster* m, const std::string& id, int stacks, std::vector<BuffEvent>* events) {
     if (m && m->combat.is_alive) _apply_impl(m->active_buffs, id, stacks, m->name.c_str(), events);

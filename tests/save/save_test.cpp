@@ -401,6 +401,22 @@ TEST(SlotApi, MetaSurvivesSlotDelete) {
     g_meta.save();
 }
 
+// ── P2-meta: run 天赋快照随存档往返 (继续游戏不应用局中新购买) ──
+TEST(SlotApi, MetaSnapshotRoundtrip) {
+    SlotGuard guard;
+    Player p(64.0f, 64.0f, 220.0f, 100, 11, 5, 3);
+    p.has_meta_snapshot = true;
+    for (int i = 0; i < 10; i++) p.meta_snapshot[i] = i * 2;
+    ASSERT_TRUE(SaveManager::save_game(1, &p, 3, 3));
+    auto* d = SaveManager::load_game(1);
+    ASSERT_NE(d, nullptr);
+    ASSERT_NE(d->player, nullptr);
+    ASSERT_TRUE(d->player->has_meta_snapshot) << "mnl: 未恢复";
+    for (int i = 0; i < 10; i++)
+        EXPECT_EQ(d->player->meta_snapshot[i], i * 2) << "index " << i;
+    delete d;
+}
+
 // ── v1.6-B2: 死因史 — 环形上限 + Top 聚合 + 删档不丢 ──
 TEST(SlotApi, DeathHistoryRingAndTopCauses) {
     SlotGuard guard;

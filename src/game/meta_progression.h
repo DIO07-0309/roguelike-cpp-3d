@@ -55,6 +55,12 @@ struct MetaSave {
     std::vector<DeathRecord> death_history;
 };
 
+class Player;
+
+// P2-meta: 对某个 run 的玩家求局外加成 (优先 run 快照; 旧档回退当前值; sim 返回 0).
+// 供 special_room / weapon_executor / combat_system / build_score 等有 Player* 的系统统一调用.
+float meta_bonus_for(const Player* player, const char* id);
+
 // ---- 全局单例 ----
 class MetaSystem {
 public:
@@ -67,6 +73,10 @@ public:
     int   node_cost(const char* id) const;
     // 原子购买: 上限/费用/余额全部通过才扣碎片升级落盘; 失败零修改
     bool  purchase_node(const char* id);
+    // run 快照支持: 按等级取倍率 (不读存档/不受 readonly 影响)
+    float bonus_at_level(const char* id, int level) const;
+    int   node_index(const char* id) const;
+    std::vector<int> levels_snapshot() const;
     const MetaCurrency& currency() const { return _save.currency; }
     int   total_runs() const { return _save.total_runs; }
 

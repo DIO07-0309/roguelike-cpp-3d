@@ -1,6 +1,8 @@
 #include "build_score.h"
 #include "player.h"
 #include "combat_system.h"
+#include "meta_progression.h"  // P2-meta: 构筑速度
+#include <cmath>
 
 // ============================================================
 // G1 Step3: has_confirmed_build — 单一真源判定
@@ -36,6 +38,7 @@ BuildScore calculate_build(const Player* player) {
         if (!def) continue;
         for (auto t : def->tags) bs.add(t, b.stacks);
     }
+    bs.speed_scale = 1.0f + meta_bonus_for(player, "build_speed");
     return bs;
 }
 
@@ -63,7 +66,10 @@ BuildType BuildScore::identify() const {
     float best_score = 0;
     for (auto& c : cands) {
         float s = (float)(get(c.main) + get(c.sec));
-        if (get(c.main) >= c.min && get(c.sec) >= c.sec_req && s > best_score) {
+        // P2-meta: 构筑速度降低成型门槛 (speed_scale=1 时与原判定完全一致)
+        const int main_req = (int)std::ceil((float)c.min / speed_scale);
+        const int sec_req  = (int)std::ceil((float)c.sec_req / speed_scale);
+        if (get(c.main) >= main_req && get(c.sec) >= sec_req && s > best_score) {
             best_score = s; best = c.type;
         }
     }

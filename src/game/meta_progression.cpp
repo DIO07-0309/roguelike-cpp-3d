@@ -1,4 +1,5 @@
 #include "meta_progression.h"
+#include "entities/player.h"      // P2-meta: run 快照字段
 #include "core/logger.h"
 #include "data/meta_node_defs.h"  // G3.1
 #include <cstdio>
@@ -61,7 +62,11 @@ float MetaSystem::permanent_bonus(const char* id) const {
     // sim/自动化模式不应用局外加成: golden 基线读本地 meta 存档, 若应用则
     // 任何人购买天赋都会静默改变固定种子结果。真实游戏照常。
     if (g_readonly) return 0.0f;
-    int lv = node_level(id);
+    return bonus_at_level(id, node_level(id));
+}
+
+// P2-meta: 按给定等级计算倍率 (run 快照用; 不受 readonly/存档影响)
+float MetaSystem::bonus_at_level(const char* id, int lv) const {
     // 每个节点返回倍率: hp_bonus=0.02/级, atk=0.02/级, etc.
     if (strcmp(id, "hp_bonus") == 0)    return lv * 0.02f;
     if (strcmp(id, "atk_bonus") == 0)   return lv * 0.02f;
@@ -74,6 +79,29 @@ float MetaSystem::permanent_bonus(const char* id) const {
     if (strcmp(id, "build_speed") == 0) return lv * 0.05f;
     if (strcmp(id, "crit_bonus") == 0)  return lv * 0.015f;
     return 0;
+}
+
+int MetaSystem::node_index(const char* id) const {
+    if (!id) return -1;
+    for (int i = 0; i < _node_count; i++)
+        if (strcmp(_nodes[i].id, id) == 0) return i;
+    return -1;
+}
+
+std::vector<int> MetaSystem::levels_snapshot() const {
+    std::vector<int> levels;
+    for (int i = 0; i < _node_count; i++) levels.push_back(_save.node_levels[i]);
+    return levels;
+}
+
+// P2-meta: 统一查询入口 — 快照优先, 旧档回退当前值, sim 恒 0.
+float meta_bonus_for(const Player* player, const char* id) {
+    if (MetaSystem::g_readonly) return 0.0f;
+    if (player && player->has_meta_snapshot) {
+        const int idx = g_meta.node_index(id);
+        if (idx >= 0) return g_meta.bonus_at_level(id, player->meta_snapshot[idx]);
+    }
+    return g_meta.permanent_bonus(id);
 }
 
 int MetaSystem::node_cost(const char* id) const {

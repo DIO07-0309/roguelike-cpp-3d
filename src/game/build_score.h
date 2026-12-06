@@ -31,6 +31,8 @@ enum class BuildType {
 struct BuildScore {
     int scores[(int)BuildTag::COUNT] = {0};
     int total = 0;
+    // P2-meta: 构筑速度倍率 (1.0 = 无天赋). 不改 int 存储, 只缩放成型门槛.
+    float speed_scale = 1.0f;
 
     void add(BuildTag t, int v = 1) { int i = (int)t; scores[i] += v; total += v; }
     int  get(BuildTag t) const      { return scores[(int)t]; }
