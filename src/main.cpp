@@ -12,6 +12,7 @@
 #include "core/logger.h"
 #include "scenes/game_scene.h"
 #include "scenes/title_scene.h"
+#include "scenes/meta_tree_scene.h"  // P2-meta: --meta-preview 取证
 #include "save/save_manager.h"
 #include "meta_progression.h"   // Q3.1: --sim 只读保护
 #include "ai/mirror/tactical_policy.h"   // v0.9.36 G32-E: --tactical-mirror
@@ -127,6 +128,7 @@ static void _fix_working_dir(const char* argv0) {
 extern bool g_window_hidden;
 extern bool g_autocontinue;
 extern int  g_goto_floor;
+bool g_meta_preview = false;   // P2-meta: --meta-preview 直接打开天赋树取证
 
 // ═══════════════════════════════════════════════════════════════
 // main 启动编排 (G44: 原 302 行拆为 4 个阶段函数 + 40 行调度骨架)
@@ -233,6 +235,8 @@ static bool _parse_evidence_flags(const std::string& arg, int& i) {
     } else if (arg == "--relic-preview") {
         extern bool g_relic_preview;
         g_relic_preview = true;  // P2b5: 强制高光圣物特写取证
+    } else if (arg == "--meta-preview") {
+        g_meta_preview = true;   // P2-meta: 直接打开天赋树取证
     } else {
         return false;
     }
@@ -464,6 +468,13 @@ static bool _start_autocontinue(SceneTree& tree) {
 
 // ── G44: 正常启动 (标题界面) ──
 static void _start_title(SceneTree& tree, bool has_save) {
+    if (g_meta_preview) {   // P2-meta 取证: 直接进天赋树
+        auto ms = std::make_shared<MetaTreeScene>();
+        ms->name = "MetaTreeScene";
+        tree.change_scene(ms);
+        tree.run();
+        return;
+    }
     auto title = std::make_shared<TitleScene>();
     title->name = "TitleScene";
     title->has_save = has_save;

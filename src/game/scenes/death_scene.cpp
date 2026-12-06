@@ -3,6 +3,7 @@
 #include "scene_tree.h"
 #include "core/logger.h"
 #include "meta_progression.h"     // v1.6-B2: 死因谱 (g_meta.top_death_causes)
+#include "meta_tree_scene.h"      // P2-meta: 死亡结算 → 天赋树
 #include "rendering/centered_text.h"
 
 extern Font g_font, g_font_small;
@@ -102,6 +103,12 @@ void DeathScene::_render_foot(int sw, int sh) {
             py += 17;
         }
     }
+    // P2-meta: 制造消费动机的推荐入口 (购买在独立天赋树界面完成)
+    char meta_line[96];
+    snprintf(meta_line, sizeof(meta_line), "按 M 打开天赋树 · 当前碎片 %d",
+             g_meta.currency().soul_fragments);
+    centered_text::draw_small(meta_line, sw / 2.0f, (float)(sh - 96), 17,
+                              {200, 170, 255, 255});
     centered_text::draw_big("按 Enter 返回标题", sw / 2.0f, (float)(sh - 70),
                             22, {200, 200, 200, 255});
 }
@@ -121,6 +128,14 @@ void DeathScene::_render() {
 }
 
 void DeathScene::_input(const InputMap& input) {
+    // P2-meta: 死亡结算 → 天赋树 (推荐入口; 购买不在此页完成)
+    if (IsKeyPressed(KEY_M)) {
+        auto ms = std::make_shared<MetaTreeScene>();
+        ms->name = "MetaTreeScene";
+        get_tree()->change_scene(ms);
+        LOG_INFO("死亡结算 → 天赋树");
+        return;
+    }
     if (input.is_action_just_pressed("confirm")) {
         auto ts = std::make_shared<TitleScene>();
         ts->name = "TitleScene";

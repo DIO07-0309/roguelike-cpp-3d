@@ -79,6 +79,9 @@ public:
     std::vector<int> levels_snapshot() const;
     const MetaCurrency& currency() const { return _save.currency; }
     int   total_runs() const { return _save.total_runs; }
+    // P2-meta: 天赋树界面只读访问
+    int   node_count() const { return _node_count; }
+    const MetaNode& node_at(int i) const { return _nodes[i]; }
 
     // Run收尾
     MetaCurrency end_run(const RunSummary& summary);

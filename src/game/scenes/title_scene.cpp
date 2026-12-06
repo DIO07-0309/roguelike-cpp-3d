@@ -3,6 +3,7 @@
 #include "tutorial_scene.h"
 #include "game_scene.h"
 #include "slot_select_scene.h"   // G10.9-C: 三档选择
+#include "meta_tree_scene.h"     // P2-meta: 局外成长永久入口
 #include "scene_tree.h"
 #include "audio/audio_server.h"
 #include "config.h"
@@ -28,6 +29,13 @@ bool TitleScene::_activate(const std::string& action) {
         return _open_slot_select(SlotSelectScene::Mode::CONTINUE_GAME, "继续游戏 → 选档");
     if (action == "select")
         return _open_slot_select(SlotSelectScene::Mode::SELECT_FLOOR, "选关 → 选档");
+    if (action == "meta") {
+        auto ms = std::make_shared<MetaTreeScene>();
+        ms->name = "MetaTreeScene";
+        tree->change_scene(ms);
+        LOG_INFO("标题 → 局外天赋树");
+        return true;
+    }
     if (action == "tutorial") {
         auto ts = std::make_shared<TutorialScene>();
         ts->name = "TutorialScene";
@@ -80,6 +88,7 @@ void TitleScene::_ready() {
         {"N", "新游戏", "new", {255, 200, 50, 255}},
         {"C", "继续游戏", "continue", {100, 200, 100, 255}},
         {"F", "选关", "select", {100, 180, 255, 255}},
+        {"M", "局外成长", "meta", {200, 170, 255, 255}},
         {"T", "新手教程", "tutorial", {200, 180, 120, 255}},
         {"G", "全屏切换", "fullscreen", {160, 160, 200, 255}},
         {"Esc", "退出", "quit", {200, 100, 100, 255}},
@@ -520,6 +529,7 @@ void TitleScene::_input(const InputMap& input) {
     if (IsKeyPressed(KEY_N)) { _activate("new"); return; }
     if (IsKeyPressed(KEY_C)) { if (has_save) _activate("continue"); return; }
     if (IsKeyPressed(KEY_F)) { _activate("select"); return; }
+    if (IsKeyPressed(KEY_M)) { _activate("meta"); return; }
     if (IsKeyPressed(KEY_T)) { _activate("tutorial"); return; }
 
     // Q4.5: 鼠标点击菜单项
