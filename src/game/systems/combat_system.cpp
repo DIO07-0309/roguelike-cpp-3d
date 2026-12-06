@@ -371,11 +371,34 @@ void tick_buffs(Player* p, float dt, std::vector<BuffEvent>* events) {
         } else { i++; }
     }
 }
+// P3b: DOT 每跳伤害 — 汇总 venom_fang/venom_vein/crimson_blade 的圣物加成.
+static int _dot_tick_damage(const BuffInstance& b, const BuffDef* def,
+                            const Player* owner) {
+    int dmg = def->tick_damage * b.stacks;
+    if (b.id == "poison") {
+        dmg += 1;  // B11: venom_fang
+        if (owner) {
+            auto it = owner->combat.modifiers.find("poison_tick");
+            if (it != owner->combat.modifiers.end()) dmg += (int)it->second;
+        }
+    }
+    if (b.id == "bleed" && owner) {
+        auto it = owner->combat.modifiers.find("bleed_damage_pct");
+        if (it != owner->combat.modifiers.end())
+            dmg = (int)(dmg * (1.0f + it->second));
+    }
+    return dmg;
+}
+
 void tick_buffs(Monster* m, float dt, std::vector<BuffEvent>* events,
                 const Player* relic_owner) {
     if (!m || !m->combat.is_alive) return;
-    // B11: venom_fang — 玩家持有的 relic 增强怪物身上的 poison 每跳伤害
-    if (relic_owner && player_has_relic(relic_owner, "venom_fang")) {
+    // B11/P3b: venom_fang + venom_vein + crimson_blade 增强 DOT (经 modifiers).
+    const bool dot_boost = relic_owner && (
+        player_has_relic(relic_owner, "venom_fang") ||
+        relic_owner->combat.modifiers.count("poison_tick") ||
+        relic_owner->combat.modifiers.count("bleed_damage_pct"));
+    if (dot_boost) {
         // 手动结算 (不能直接调用 _tick_impl，需要在伤害计算处插入 venom_fang 加成)
         size_t i = 0;
         auto& buffs = m->active_buffs;
@@ -388,8 +411,7 @@ void tick_buffs(Monster* m, float dt, std::vector<BuffEvent>* events,
             if (def && def->tick_interval > 0 && combat && combat->is_alive) {
                 b.tick_timer -= dt;
                 while (b.tick_timer <= 0 && b.remaining > 0 && combat->is_alive) {
-                    int dmg = def->tick_damage * b.stacks;
-                    if (b.id == "poison") dmg += 1; // B11: venom_fang +1
+                    int dmg = _dot_tick_damage(b, def, relic_owner);
                     combat->take_damage(dmg);
                     if (events) events->push_back({BuffEventType::TICK_DAMAGE, b.id, m->name.c_str(), b.stacks, dmg});
                     b.tick_timer += def->tick_interval;
@@ -597,6 +619,9 @@ static void _parse_relic_effect_enum(const std::string& key, const char*& p,
         else if (v == "skill_power") eff.type = RelicEffectType::SKILL_POWER;  // P3a
         else if (v == "cooldown_reduction") eff.type = RelicEffectType::COOLDOWN_REDUCTION;  // P3a
         else if (v == "cooldown_refund") eff.type = RelicEffectType::COOLDOWN_REFUND;  // P3a
+        else if (v == "freeze_execute") eff.type = RelicEffectType::FREEZE_EXECUTE;  // P3b
+        else if (v == "hp_cost_add_dot") eff.type = RelicEffectType::HP_COST_ADD_DOT;  // P3b
+        else if (v == "bleed_spread") eff.type = RelicEffectType::BLEED_SPREAD;  // P3b
     } else if (key == "target") {
         std::string v = _read_string(p);
         if (v == "self") eff.target = RelicTarget::SELF;

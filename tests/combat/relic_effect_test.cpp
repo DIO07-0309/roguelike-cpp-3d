@@ -91,6 +91,39 @@ TEST(RelicEffect, Batch3aSkillAndCooldownData) {
     EXPECT_EQ(orb->desc.find("技能等级"), std::string::npos);
 }
 
+TEST(RelicEffect, Batch3bElementData) {
+    ASSERT_TRUE(load_relic_defs("resources/relics.json"));
+    struct Expect { const char* id; RelicTrigger trigger; RelicEffectType type; };
+    const Expect table[] = {
+        {"absolute_zero",     RelicTrigger::ON_HIT,   RelicEffectType::FREEZE_EXECUTE},
+        {"winter_crown",      RelicTrigger::ON_HIT,   RelicEffectType::ADD_BUFF},
+        {"glacier_shard",     RelicTrigger::PASSIVE,  RelicEffectType::MODIFY_STAT},
+        {"frozen_crystal",    RelicTrigger::ON_HIT,   RelicEffectType::ADD_BUFF},
+        {"storm_caller",      RelicTrigger::ON_HIT,   RelicEffectType::ADD_BUFF},
+        {"lightning_rod",     RelicTrigger::ON_HIT,   RelicEffectType::ADD_BUFF},
+        {"divine_storm",      RelicTrigger::ON_HIT,   RelicEffectType::ADD_BUFF},
+        {"crimson_blade",     RelicTrigger::PASSIVE,  RelicEffectType::MODIFY_STAT},
+        {"sacrificial_dagger",RelicTrigger::ON_HIT,   RelicEffectType::HP_COST_ADD_DOT},
+        {"hemoplague",        RelicTrigger::ON_KILL,  RelicEffectType::BLEED_SPREAD},
+        {"ignition_ring",     RelicTrigger::ON_HIT,   RelicEffectType::ADD_BUFF},
+        {"inferno_core",      RelicTrigger::ON_KILL,  RelicEffectType::DEAL_AOE_DAMAGE},
+        {"venom_vein",        RelicTrigger::PASSIVE,  RelicEffectType::MODIFY_STAT},
+        {"plague_heart",      RelicTrigger::ON_FLOOR_ENTER, RelicEffectType::ADD_BUFF},
+    };
+    for (const auto& e : table) {
+        const RelicDef* def = get_relic_def(e.id);
+        ASSERT_NE(def, nullptr) << e.id;
+        bool found = false;
+        for (const auto& eff : def->effects)
+            if (eff.trigger == e.trigger && eff.type == e.type) found = true;
+        EXPECT_TRUE(found) << e.id << " 缺少预期执行路径";
+    }
+    // 过度承诺文案必须消失.
+    const RelicDef* az = get_relic_def("absolute_zero");
+    ASSERT_NE(az, nullptr);
+    EXPECT_EQ(az->desc.find("秒杀"), std::string::npos);
+}
+
 // main.cpp 中的字体全局在测试中桩化 (与 floor_lifecycle_test.cpp 一致)
 Font g_font = {0};
 Font g_font_small = {0};

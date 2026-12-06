@@ -77,8 +77,13 @@ bool ElementResolver::resolve(Player* player, Monster* monster,
     switch (player->element.type) {
     case ElementType::FIRE:
         return _resolve_fire(player, monster, damage, is_crit);
-    case ElementType::ICE:
+    case ElementType::ICE: {
+        // P3b: 冰川碎片 — 冰系伤害加成 (modifier 由圣物被动写入).
+        auto it = player->combat.modifiers.find("ice_damage_pct");
+        if (it != player->combat.modifiers.end() && it->second > 0.0f)
+            damage = (int)(damage * (1.0f + it->second));
         return _resolve_ice(player, monster, did_freeze);
+    }
     case ElementType::POISON:
         _resolve_poison(player, monster, damage);
         return true;

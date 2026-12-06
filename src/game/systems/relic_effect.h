@@ -26,6 +26,9 @@ enum class RelicEffectType {
     SKILL_POWER,      // P3a: 技能威力
     COOLDOWN_REDUCTION, // P3a: 技能冷却缩减
     COOLDOWN_REFUND,  // P3a: 施放后返还冷却
+    FREEZE_EXECUTE,   // P3b: 冻结目标处决
+    HP_COST_ADD_DOT,  // P3b: 自损生命换 DOT
+    BLEED_SPREAD,     // P3b: 流血传染
 };
 
 enum class RelicTarget {

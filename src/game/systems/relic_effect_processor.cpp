@@ -71,6 +71,13 @@ void RelicEffectProcessor::_apply_on_kill(
         player->combat.heal(heal);
     } else if (eff.type == RelicEffectType::ADD_BUFF) {
         apply_buff(player, eff.buff_id, eff.value2);
+    } else if (eff.type == RelicEffectType::BLEED_SPREAD) {
+        // P3b: 击杀流血目标后把流血传给另一个存活敌人 (仅 1 个, 克制).
+        for (auto* other : all_monsters) {
+            if (other == monster || !other->combat.is_alive) continue;
+            apply_buff(other, "bleed", eff.value2);
+            break;
+        }
     }
 }
 
@@ -98,6 +105,19 @@ void RelicEffectProcessor::static_on_hit(Player* player, Monster* target) {
             if (eff.trigger == RelicTrigger::ON_HIT) {
                 if ((float)(rng() % 1000) / 1000.0f > eff.chance) continue;
                 if (eff.type == RelicEffectType::ADD_BUFF) {
+                    apply_buff(target, eff.buff_id, eff.value2);
+                } else if (eff.type == RelicEffectType::FREEZE_EXECUTE) {
+                    // P3b: 冻结目标处决 (Boss/精英豁免, 避免跳过整场战斗).
+                    if (target->is_boss) continue;
+                    bool frozen = false;
+                    for (const auto& b : target->active_buffs)
+                        if (b.id == "freeze") { frozen = true; break; }
+                    if (frozen) target->combat.take_damage(target->combat.current_hp);
+                } else if (eff.type == RelicEffectType::HP_COST_ADD_DOT) {
+                    // P3b: 自损当前生命换 DOT (文案已同步为消耗 X% 当前生命).
+                    if (player->combat.current_hp <= 1) continue;
+                    player->combat.take_damage(
+                        std::max(1, (int)(player->combat.current_hp * eff.value)));
                     apply_buff(target, eff.buff_id, eff.value2);
                 }
             }
@@ -205,6 +225,9 @@ void RelicEffectProcessor::apply_passive_for_relic(
             else if (eff.stat == "max_hp") {
                 player->combat.max_hp += static_cast<int>(eff.value);
                 player->combat.current_hp += static_cast<int>(eff.value);
+            } else if (!eff.stat.empty()) {
+                // P3b: 未知 stat 作为通用属性修正 (各计算点按 key 消费).
+                player->combat.modifiers[eff.stat] += eff.value;
             }
         }
     }
@@ -226,6 +249,8 @@ void RelicEffectProcessor::remove_passive_for_relic(
                 player->combat.max_hp -= static_cast<int>(eff.value);
                 player->combat.current_hp = std::min(
                     player->combat.current_hp, player->combat.max_hp);
+            } else if (!eff.stat.empty()) {
+                player->combat.modifiers[eff.stat] -= eff.value;  // P3b
             }
         }
     }

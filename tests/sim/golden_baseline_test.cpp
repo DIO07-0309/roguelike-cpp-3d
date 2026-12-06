@@ -102,14 +102,19 @@ const nlohmann::json* run_at(const nlohmann::json& report, size_t i) {
 //   固定 seed run0 恰为 crossbow_legendary, 散布 ±15→±18 使命中下降:
 //   floor 12→8, kills 60→35, damage 4974→1881; run1-3 非弩武器逐字节不变。
 //   归因验证: 临时撤销散布角改动后 seed 4242 完全恢复旧基线 (golden PASS)。
+// ═ P2 圣物机制落地基线更新 (2026-12-07) ═
+//   批次 1-3 给 31 个空壳 + 半兑现圣物补上真实执行路径: 保命拦截、护盾、受伤减免、
+//   技能威力/冷却返还、DOT 与元素加成等, sim 不加门控 (用户要求 sim 代表真实游戏),
+//   故固定 seed run0 再次漂移: floor 8→11, kills 35→52, damage 1881→4426。
+//   run1-3 逐字节不变 (未获得受影响圣物)。确定性 GOLDEN-002/003 均 PASS。
 TEST(GoldenBaseline, FixedSeedOutcomeIsMatchesBaseline) {
     const nlohmann::json r = run_sim_report(4, 4242u);
     ASSERT_TRUE(r.contains("runs")) << "report 缺少 runs 字段";
     ASSERT_GE(r["runs"].size(), 4u) << "sim 未产出 4 局";
 
-    const int    base_floor[] = {8, 12, 3, 15};
-    const int    base_kills[] = {35, 55, 10, 76};
-    const long   base_dmg[]   = {1881, 3456, 78, 5836};
+    const int    base_floor[] = {11, 12, 3, 15};
+    const int    base_kills[] = {52, 55, 10, 76};
+    const long   base_dmg[]   = {4426, 3456, 78, 5836};
     const char*  base_weapon[] = {"crossbow_legendary", "spear_common",
                                   "dagger_common", "sword_common"};
 

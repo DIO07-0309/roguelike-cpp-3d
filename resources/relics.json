@@ -19,7 +19,7 @@
   {"id":"tiny_shield","name":"小圆盾","short_name":"盾","desc":"受到攻击时有10%概率减伤50%","rarity":"common","param":0.10,"param2":50,"hud_color":[140,140,200],"effects":[{"trigger":"pre_damage","type":"damage_reduction","chance":0.10,"value":0.50}]},
 
   {"id":"blood_chalice","name":"血杯","short_name":"杯","desc":"生命越低攻击越高(最高+30%)","rarity":"rare","param":0.30,"hud_color":[220,40,40]},
-  {"id":"frozen_crystal","name":"冰晶","short_name":"冰","desc":"攻击有25%概率附带减速","rarity":"rare","param":0.25,"hud_color":[100,180,255]},
+  {"id":"frozen_crystal","name":"冰晶","short_name":"晶","desc":"攻击有20%概率附带1层减速","rarity":"common","param":0.20,"hud_color":[150,220,255],"effects":[{"trigger":"on_hit","type":"add_buff","buff_id":"slow","value2":1,"chance":0.20}]},
   {"id":"vampire_fang","name":"吸血獠牙","short_name":"獠","desc":"击杀怪物回复8%最大生命","rarity":"rare","param":0.08,"hud_color":[200,30,100]},
   {"id":"thunder_core","name":"雷霆核心","short_name":"雷","desc":"击杀怪物时30%概率连锁闪电(ATK×1.5AOE)","rarity":"rare","param":0.30,"param2":150,"hud_color":[255,255,80]},
   {"id":"magic_quill","name":"魔力羽毛笔","short_name":"笔","desc":"技能冷却-10%","rarity":"rare","param":0.10,"hud_color":[180,140,255],"effects":[{"trigger":"passive","type":"modify_stat","stat":"cooldown_reduction","value":0.10}]},
@@ -36,19 +36,19 @@
   {"id":"god_hand","name":"神之手","short_name":"神","desc":"首次致死伤害保留1点生命，并获得吸收40%最大生命伤害的护盾(每局1次)","rarity":"legendary","param":1.0,"hud_color":[255,240,200],"tags":["defense","support"],"effects":[{"trigger":"on_death","type":"death_save","hp_ratio":0,"reduce":0.40,"uses":1}]},
 
   {"id":"frozen_heart","name":"冰霜之心","short_name":"霜","desc":"攻击时25%概率附带冻伤","rarity":"rare","param":0.25,"hud_color":[120,200,240],"tags":["ice","magic"],"effects":[{"trigger":"on_hit","type":"add_buff","chance":0.25,"buff_id":"slow","value2":1}]},
-  {"id":"glacier_shard","name":"冰川碎片","short_name":"冰","desc":"冰系技能伤害+20%","rarity":"epic","param":0.20,"hud_color":[100,220,255],"tags":["ice","aoe"]},
-  {"id":"winter_crown","name":"寒冬王冠","short_name":"冬","desc":"冻结持续时间+50% 被冻结目标受到+30%伤害","rarity":"epic","param":0.50,"param2":30,"hud_color":[80,200,255],"tags":["ice","dot"]},
-  {"id":"absolute_zero","name":"绝对零度","short_name":"零","desc":"冰系技能有10%概率直接击杀冻结目标","rarity":"legendary","param":0.10,"hud_color":[60,180,255],"tags":["ice","heavy"]},
+  {"id":"glacier_shard","name":"冰川碎片","short_name":"冰","desc":"冰系技能伤害+12%","rarity":"rare","param":0.12,"hud_color":[180,230,255],"tags":["ice","aoe"],"effects":[{"trigger":"passive","type":"modify_stat","stat":"ice_damage_pct","value":0.12}]},
+  {"id":"winter_crown","name":"寒冬王冠","short_name":"冬","desc":"冰系攻击命中时15%概率冻结目标","rarity":"epic","param":0.15,"hud_color":[120,200,255],"tags":["ice","dot"],"effects":[{"trigger":"on_hit","type":"add_buff","buff_id":"freeze","value2":1,"chance":0.15}]},
+  {"id":"absolute_zero","name":"绝对零度","short_name":"绝","desc":"冰系攻击对冻结的非Boss目标有8%概率直接击杀","rarity":"legendary","param":0.08,"hud_color":[220,250,255],"tags":["ice","heavy"],"effects":[{"trigger":"on_hit","type":"freeze_execute","chance":0.08}]},
 
   {"id":"thunder_orb","name":"雷霆宝珠","short_name":"雷","desc":"击杀敌人→30%概率释放连锁闪电","rarity":"rare","param":0.30,"hud_color":[220,220,40],"tags":["lightning","aoe"],"effects":[{"trigger":"on_kill","type":"deal_aoe_damage","chance":0.30,"value":1.0,"target":"all_enemies"}]},
-  {"id":"storm_caller","name":"风暴呼唤","short_name":"暴","desc":"每10秒自动对最近敌人释放闪电","rarity":"epic","param":10.0,"hud_color":[255,240,60],"tags":["lightning","projectile"]},
-  {"id":"lightning_rod","name":"避雷针","short_name":"针","desc":"闪电伤害+30% 感电概率+20%","rarity":"rare","param":0.30,"hud_color":[240,200,40],"tags":["lightning","dot"]},
-  {"id":"divine_storm","name":"天罚风暴","short_name":"罚","desc":"感电触发时50%概率连锁至所有敌人","rarity":"legendary","param":0.50,"hud_color":[255,255,80],"tags":["lightning","aoe","projectile"]},
+  {"id":"storm_caller","name":"风暴呼唤","short_name":"风","desc":"雷电攻击命中时12%概率使目标感电","rarity":"epic","param":0.12,"hud_color":[255,240,120],"tags":["lightning","projectile"],"effects":[{"trigger":"on_hit","type":"add_buff","buff_id":"electrified","value2":1,"chance":0.12}]},
+  {"id":"lightning_rod","name":"避雷针","short_name":"雷","desc":"攻击有15%概率使目标感电","rarity":"rare","param":0.15,"hud_color":[140,170,255],"tags":["lightning","dot"],"effects":[{"trigger":"on_hit","type":"add_buff","buff_id":"electrified","value2":1,"chance":0.15}]},
+  {"id":"divine_storm","name":"天罚风暴","short_name":"罚","desc":"攻击时30%概率使目标感电2层","rarity":"legendary","param":0.30,"hud_color":[220,230,255],"tags":["lightning","aoe","projectile"],"effects":[{"trigger":"on_hit","type":"add_buff","buff_id":"electrified","value2":2,"chance":0.30}]},
 
-  {"id":"crimson_blade","name":"猩红之刃","short_name":"猩","desc":"流血伤害+40%","rarity":"rare","param":0.40,"hud_color":[200,30,60],"tags":["bleed","melee"]},
+  {"id":"crimson_blade","name":"猩红之刃","short_name":"猩","desc":"流血伤害+25%","rarity":"rare","param":0.25,"hud_color":[220,60,60],"tags":["bleed","melee"],"effects":[{"trigger":"passive","type":"modify_stat","stat":"bleed_damage_pct","value":0.25}]},
   {"id":"blood_pool","name":"血池","short_name":"池","desc":"击杀流血目标→恢复10%最大HP","rarity":"epic","param":0.10,"hud_color":[180,20,40],"tags":["bleed","heal"]},
-  {"id":"sacrificial_dagger","name":"血祭匕首","short_name":"祭","desc":"攻击消耗3%HP 造成40%额外流血","rarity":"rare","param":0.40,"hud_color":[160,20,50],"tags":["bleed","combo"]},
-  {"id":"hemoplague","name":"血疫","short_name":"疫","desc":"流血可传染(50%概率跳向附近敌人)","rarity":"legendary","param":0.50,"hud_color":[140,10,30],"tags":["bleed","aoe","dot"]},
+  {"id":"sacrificial_dagger","name":"血祭匕首","short_name":"祭","desc":"攻击消耗2%当前生命，额外施加1层流血","rarity":"rare","param":0.02,"hud_color":[200,70,90],"tags":["bleed","combo"],"effects":[{"trigger":"on_hit","type":"hp_cost_add_dot","value":0.02,"buff_id":"bleed","value2":1,"chance":1.0}]},
+  {"id":"hemoplague","name":"血疫","short_name":"疫","desc":"击杀流血目标时30%概率传给另一个敌人1层流血","rarity":"epic","param":0.30,"hud_color":[180,40,60],"tags":["bleed","aoe","dot"],"effects":[{"trigger":"on_kill","type":"bleed_spread","value2":1,"chance":0.30}]},
 
   {"id":"shadow_cloak","name":"暗影斗篷","short_name":"暗","desc":"每次进入楼层获得3秒暗影面纱，期间受到伤害-20%","rarity":"rare","param":3.0,"hud_color":[100,60,150],"tags":["time","melee"],"effects":[{"trigger":"on_floor_enter","type":"add_buff","buff_id":"shadow_veil","value2":1}]},
   {"id":"assassin_mark","name":"刺客印记","short_name":"刺","desc":"暗影面纱期间造成的伤害+25%","rarity":"epic","param":0.25,"hud_color":[160,60,180],"tags":["time","combo"],"effects":[{"trigger":"pre_damage","type":"damage_bonus","buff_id":"shadow_veil","value":0.25,"chance":1.0}]},
@@ -64,11 +64,11 @@
   {"id":"swarm_queen","name":"虫群女王","short_name":"群","desc":"召唤物数量+2 召唤物死亡时释放毒雾","rarity":"epic","param":2.0,"hud_color":[80,220,120],"tags":["summon","poison"]},
   {"id":"spirit_army","name":"亡灵大军","short_name":"军","desc":"进入新楼层→自动召唤3只亡灵","rarity":"legendary","param":3.0,"hud_color":[60,200,100],"tags":["summon","support","aoe"]},
 
-  {"id":"ignition_ring","name":"引燃之戒","short_name":"燃","desc":"灼烧持续时间+30% 灼烧层数上限+2","rarity":"rare","param":0.30,"hud_color":[255,120,30],"tags":["fire","dot"]},
-  {"id":"inferno_core","name":"炼狱核心","short_name":"炎","desc":"火系击杀→50%概率产生火焰新星","rarity":"epic","param":0.50,"hud_color":[255,80,10],"tags":["fire","aoe"]},
+  {"id":"ignition_ring","name":"引燃之戒","short_name":"燃","desc":"攻击时20%概率施加1层灼烧","rarity":"rare","param":0.20,"hud_color":[255,140,60],"tags":["fire","dot"],"effects":[{"trigger":"on_hit","type":"add_buff","buff_id":"burn","value2":1,"chance":0.20}]},
+  {"id":"inferno_core","name":"炼狱核心","short_name":"狱","desc":"火系击杀时30%概率对附近敌人造成50%攻击力的火焰伤害","rarity":"legendary","param":0.30,"hud_color":[255,90,30],"tags":["fire","aoe"],"effects":[{"trigger":"on_kill","type":"deal_aoe_damage","value":0.50,"chance":0.30}]},
 
-  {"id":"venom_vein","name":"毒脉","short_name":"脉","desc":"中毒每跳伤害+2","rarity":"rare","param":2.0,"hud_color":[80,200,80],"tags":["poison","dot"]},
-  {"id":"plague_heart","name":"瘟疫之心","short_name":"疫","desc":"周围敌人自动获得1层中毒","rarity":"epic","param":1.0,"hud_color":[60,180,60],"tags":["poison","aoe"]},
+  {"id":"venom_vein","name":"毒脉","short_name":"脉","desc":"中毒每跳伤害+2","rarity":"rare","param":2.0,"hud_color":[80,200,80],"tags":["poison","dot"],"effects":[{"trigger":"passive","type":"modify_stat","stat":"poison_tick","value":2}]},
+  {"id":"plague_heart","name":"瘟疫之心","short_name":"瘟","desc":"进入新楼层时获得1层再生","rarity":"epic","param":1.0,"hud_color":[60,180,60],"tags":["poison","aoe"],"effects":[{"trigger":"on_floor_enter","type":"add_buff","buff_id":"regen","value2":1}]},
 
   {"id":"chrono_stone","name":"时之石","short_name":"时","desc":"技能冷却-8%","rarity":"rare","param":0.12,"hud_color":[160,200,240],"tags":["time","support"],"effects":[{"trigger":"passive","type":"modify_stat","stat":"cooldown_reduction","value":0.08}]},
   {"id":"paradox_orb","name":"悖论宝珠","short_name":"悖","desc":"使用技能后，正在冷却的技能各返还20%冷却","rarity":"legendary","param":0.50,"hud_color":[200,120,255],"tags":["time","aoe"],"effects":[{"trigger":"on_skill_cast","type":"cooldown_refund","buff_id":"all_cooling","chance":1.0,"value":0.20}]}
