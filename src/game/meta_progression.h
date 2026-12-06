@@ -63,6 +63,10 @@ public:
     // 查询
     int   node_level(const char* id) const;
     float permanent_bonus(const char* id) const;  // 返回倍率
+    // 局外天赋购买 (P2-meta): 下一级费用; 满级/未知返回 -1
+    int   node_cost(const char* id) const;
+    // 原子购买: 上限/费用/余额全部通过才扣碎片升级落盘; 失败零修改
+    bool  purchase_node(const char* id);
     const MetaCurrency& currency() const { return _save.currency; }
     int   total_runs() const { return _save.total_runs; }
 

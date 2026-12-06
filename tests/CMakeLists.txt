@@ -250,6 +250,7 @@ add_roguelike_test(inventory_sell_ui_test economy/inventory_sell_ui_test.cpp)
 add_roguelike_test(challenge_room_test    economy/challenge_room_test.cpp)
 add_roguelike_test(rarity_fallback_test   economy/rarity_fallback_test.cpp)  # P1-C8: random_rarity() 除零回归 — 必须独占二进制 (不能与 load_item_defs 共用进程)
 add_roguelike_test(challenge_portal_test  economy/challenge_portal_test.cpp)
+add_roguelike_test(meta_tree_test         economy/meta_tree_test.cpp)  # P2-meta: 局外天赋购买原子性/持久化
 
 add_roguelike_test(floor_lifecycle_test   world/floor_lifecycle_test.cpp)  # G9.2: 生命周期残留回归 (audit LIFE-001/002/003)
 add_roguelike_test(game_scene_smoke_test  world/game_scene_smoke_test.cpp)  # G14: _process 主循环 headless 冒烟 (此前零覆盖)

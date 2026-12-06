@@ -58,6 +58,9 @@ int MetaSystem::node_level(const char* id) const {
 }
 
 float MetaSystem::permanent_bonus(const char* id) const {
+    // sim/自动化模式不应用局外加成: golden 基线读本地 meta 存档, 若应用则
+    // 任何人购买天赋都会静默改变固定种子结果。真实游戏照常。
+    if (g_readonly) return 0.0f;
     int lv = node_level(id);
     // 每个节点返回倍率: hp_bonus=0.02/级, atk=0.02/级, etc.
     if (strcmp(id, "hp_bonus") == 0)    return lv * 0.02f;
@@ -71,6 +74,41 @@ float MetaSystem::permanent_bonus(const char* id) const {
     if (strcmp(id, "build_speed") == 0) return lv * 0.05f;
     if (strcmp(id, "crit_bonus") == 0)  return lv * 0.015f;
     return 0;
+}
+
+int MetaSystem::node_cost(const char* id) const {
+    if (!id) return -1;
+    for (int i = 0; i < _node_count; i++) {
+        if (strcmp(_nodes[i].id, id) != 0) continue;
+        const int lv = _save.node_levels[i];
+        if (lv >= _nodes[i].max_level) return -1;   // 满级
+        return _nodes[i].cost_base + lv * _nodes[i].cost_scale;
+    }
+    return -1;
+}
+
+bool MetaSystem::purchase_node(const char* id) {
+    if (g_readonly || !id) return false;   // sim 不写 meta
+    for (int i = 0; i < _node_count; i++) {
+        if (strcmp(_nodes[i].id, id) != 0) continue;
+        const int lv = _save.node_levels[i];
+        if (lv >= _nodes[i].max_level) return false;
+        const int cost = _nodes[i].cost_base + lv * _nodes[i].cost_scale;
+        if (_save.currency.soul_fragments < cost) return false;
+        // 原子性: 先改内存; 落盘失败则回滚, 绝不出现"扣了碎片却没升级"
+        const int soul_before = _save.currency.soul_fragments;
+        _save.currency.soul_fragments -= cost;
+        _save.node_levels[i] = lv + 1;
+        if (!save()) {
+            _save.currency.soul_fragments = soul_before;
+            _save.node_levels[i] = lv;
+            return false;
+        }
+        LOG_INFO("[META] 天赋 %s Lv%d→%d (-%d 碎片, 余 %d)",
+                 id, lv, lv + 1, cost, _save.currency.soul_fragments);
+        return true;
+    }
+    return false;
 }
 
 MetaCurrency MetaSystem::end_run(const RunSummary& rs) {
