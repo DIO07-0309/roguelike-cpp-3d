@@ -1,6 +1,6 @@
 {
-  "_comment": "31 圣物获得演出映射；recipe 见 vfx_recipes.json；future 为本轮不实现的触发规划",
-  "_count": 31,
+  "_comment": "60 圣物获得演出映射；recipe 见 vfx_recipes.json；future 为未来机制规划",
+  "_count": 60,
   "frozen_crystal": {
     "recipe": "relic_gain_frozen_crystal",
     "accent": [
@@ -434,5 +434,295 @@
       "event": "AURA_POISON",
       "status": "planned"
     }
+  },
+  "blood_charm": {
+    "recipe": "relic_gain_blood_charm",
+    "accent": [
+      200,
+      60,
+      60
+    ],
+    "label": "血",
+    "motif": "blood_acquire"
+  },
+  "venom_fang": {
+    "recipe": "relic_gain_venom_fang",
+    "accent": [
+      100,
+      220,
+      80
+    ],
+    "label": "毒",
+    "motif": "poison_acquire"
+  },
+  "golden_dice": {
+    "recipe": "relic_gain_golden_dice",
+    "accent": [
+      255,
+      200,
+      50
+    ],
+    "label": "骰",
+    "motif": "ice_acquire"
+  },
+  "hunters_eye": {
+    "recipe": "relic_gain_hunters_eye",
+    "accent": [
+      120,
+      180,
+      255
+    ],
+    "label": "眼",
+    "motif": "gold_acquire"
+  },
+  "leech_blade": {
+    "recipe": "relic_gain_leech_blade",
+    "accent": [
+      200,
+      40,
+      180
+    ],
+    "label": "吸",
+    "motif": "blood_acquire"
+  },
+  "war_drum": {
+    "recipe": "relic_gain_war_drum",
+    "accent": [
+      200,
+      60,
+      60
+    ],
+    "label": "鼓",
+    "motif": "gold_acquire"
+  },
+  "battle_totem": {
+    "recipe": "relic_gain_battle_totem",
+    "accent": [
+      200,
+      120,
+      40
+    ],
+    "label": "战",
+    "motif": "gold_acquire"
+  },
+  "iron_heart": {
+    "recipe": "relic_gain_iron_heart",
+    "accent": [
+      160,
+      160,
+      180
+    ],
+    "label": "铁",
+    "motif": "holy_acquire"
+  },
+  "sage_leaf": {
+    "recipe": "relic_gain_sage_leaf",
+    "accent": [
+      80,
+      200,
+      120
+    ],
+    "label": "叶",
+    "motif": "nature_acquire"
+  },
+  "merchant_coin": {
+    "recipe": "relic_gain_merchant_coin",
+    "accent": [
+      255,
+      200,
+      50
+    ],
+    "label": "币",
+    "motif": "gold_acquire"
+  },
+  "plague_mask": {
+    "recipe": "relic_gain_plague_mask",
+    "accent": [
+      180,
+      60,
+      200
+    ],
+    "label": "瘟",
+    "motif": "poison_acquire"
+  },
+  "hunter_gloves": {
+    "recipe": "relic_gain_hunter_gloves",
+    "accent": [
+      200,
+      160,
+      60
+    ],
+    "label": "手",
+    "motif": "gold_acquire"
+  },
+  "traveler_boots": {
+    "recipe": "relic_gain_traveler_boots",
+    "accent": [
+      140,
+      140,
+      180
+    ],
+    "label": "靴",
+    "motif": "white_acquire"
+  },
+  "healing_herb": {
+    "recipe": "relic_gain_healing_herb",
+    "accent": [
+      100,
+      200,
+      100
+    ],
+    "label": "草",
+    "motif": "nature_acquire"
+  },
+  "iron_ring": {
+    "recipe": "relic_gain_iron_ring",
+    "accent": [
+      160,
+      160,
+      160
+    ],
+    "label": "戒",
+    "motif": "holy_acquire"
+  },
+  "battle_medal": {
+    "recipe": "relic_gain_battle_medal",
+    "accent": [
+      220,
+      180,
+      40
+    ],
+    "label": "勋",
+    "motif": "gold_acquire"
+  },
+  "tiny_shield": {
+    "recipe": "relic_gain_tiny_shield",
+    "accent": [
+      140,
+      140,
+      200
+    ],
+    "label": "盾",
+    "motif": "holy_acquire"
+  },
+  "blood_chalice": {
+    "recipe": "relic_gain_blood_chalice",
+    "accent": [
+      220,
+      40,
+      40
+    ],
+    "label": "杯",
+    "motif": "ice_acquire"
+  },
+  "vampire_fang": {
+    "recipe": "relic_gain_vampire_fang",
+    "accent": [
+      200,
+      30,
+      100
+    ],
+    "label": "獠",
+    "motif": "blood_acquire"
+  },
+  "thunder_core": {
+    "recipe": "relic_gain_thunder_core",
+    "accent": [
+      255,
+      255,
+      80
+    ],
+    "label": "雷",
+    "motif": "lightning_acquire"
+  },
+  "emerald_heart": {
+    "recipe": "relic_gain_emerald_heart",
+    "accent": [
+      80,
+      220,
+      120
+    ],
+    "label": "翠",
+    "motif": "holy_acquire"
+  },
+  "time_fragment": {
+    "recipe": "relic_gain_time_fragment",
+    "accent": [
+      180,
+      200,
+      255
+    ],
+    "label": "时",
+    "motif": "time_acquire"
+  },
+  "soul_lantern": {
+    "recipe": "relic_gain_soul_lantern",
+    "accent": [
+      180,
+      220,
+      100
+    ],
+    "label": "魂",
+    "motif": "shadow_acquire"
+  },
+  "ancient_crown": {
+    "recipe": "relic_gain_ancient_crown",
+    "accent": [
+      255,
+      200,
+      80
+    ],
+    "label": "冠",
+    "motif": "white_acquire"
+  },
+  "infinity_orb": {
+    "recipe": "relic_gain_infinity_orb",
+    "accent": [
+      255,
+      220,
+      40
+    ],
+    "label": "∞",
+    "motif": "white_acquire"
+  },
+  "dragon_heart": {
+    "recipe": "relic_gain_dragon_heart",
+    "accent": [
+      255,
+      100,
+      20
+    ],
+    "label": "龙",
+    "motif": "holy_acquire"
+  },
+  "frozen_heart": {
+    "recipe": "relic_gain_frozen_heart",
+    "accent": [
+      120,
+      200,
+      240
+    ],
+    "label": "霜",
+    "motif": "holy_acquire"
+  },
+  "thunder_orb": {
+    "recipe": "relic_gain_thunder_orb",
+    "accent": [
+      220,
+      220,
+      40
+    ],
+    "label": "雷",
+    "motif": "lightning_acquire"
+  },
+  "blood_pool": {
+    "recipe": "relic_gain_blood_pool",
+    "accent": [
+      180,
+      20,
+      40
+    ],
+    "label": "池",
+    "motif": "blood_acquire"
   }
 }

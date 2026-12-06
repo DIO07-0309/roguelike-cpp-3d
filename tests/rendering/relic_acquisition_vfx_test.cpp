@@ -1,9 +1,11 @@
-// 圣物获得演出测试 — 31 映射完整性 / recipe 合法性 / 两两不同 / hook 副作用隔离
+// 圣物获得演出测试 — 全 60 圣物映射完整性 / recipe 合法性 / 两两不同 / hook 副作用隔离
 #include <gtest/gtest.h>
 
+#include <fstream>
 #include <set>
 #include <string>
 #include <vector>
+#include <nlohmann/json.hpp>
 
 #include "data/vfx_recipe.h"
 #include "systems/relic_acquisition_vfx.h"
@@ -22,29 +24,24 @@ std::set<std::string> valid_kinds() {
 
 }  // namespace
 
-TEST(RelicAcquisitionVfx, MappingLoads31) {
+TEST(RelicAcquisitionVfx, MappingLoadsAllRelics) {
     EXPECT_TRUE(RelicAcquisitionVfx::load(kMapPath));
-    EXPECT_EQ(RelicAcquisitionVfx::mapping_count(), 31u);
+    EXPECT_EQ(RelicAcquisitionVfx::mapping_count(), 60u);
 }
 
 TEST(RelicAcquisitionVfx, EveryRecipeExistsAndUsesValidKinds) {
     ASSERT_TRUE(RelicAcquisitionVfx::load(kMapPath));
     ASSERT_TRUE(load_vfx_recipes(kRecipePath));
     auto kinds = valid_kinds();
-    // 31 个已知圣物 id（映射表内容）逐一验证 recipe 存在且全步合法
-    const char* ids[] = {
-        "frozen_crystal", "glacier_shard", "winter_crown", "absolute_zero",
-        "storm_caller", "lightning_rod", "divine_storm", "crimson_blade",
-        "sacrificial_dagger", "hemoplague", "shadow_cloak", "assassin_mark",
-        "night_veil", "chrono_stone", "paradox_orb", "chaos_dice", "magic_quill",
-        "god_hand", "bastion_shield", "unyielding", "iron_determination",
-        "phoenix_rebirth", "phoenix_feather", "soul_chain", "necromancer_tome",
-        "swarm_queen", "spirit_army", "ignition_ring", "inferno_core",
-        "venom_vein", "plague_heart"
-    };
-    for (const char* id : ids) {
+    // 全 60 圣物 (relics.json 为真源) 逐一验证映射与配方合法, 防止任何圣物静默失去演出.
+    std::ifstream rf("resources/relics.json");
+    ASSERT_TRUE(rf.is_open());
+    nlohmann::json relics; rf >> relics;
+    for (const auto& relic : relics) {
+        const std::string id = relic.value("id", "");
+        ASSERT_FALSE(id.empty());
         ASSERT_TRUE(RelicAcquisitionVfx::has_mapping(id)) << id;
-        const VFXRecipe* r = get_vfx_recipe(std::string("relic_gain_") + id);
+        const VFXRecipe* r = get_vfx_recipe("relic_gain_" + id);
         ASSERT_NE(r, nullptr) << id;
         EXPECT_FALSE(r->steps.empty()) << id;
         for (const auto& s : r->steps)
@@ -65,7 +62,7 @@ TEST(RelicAcquisitionVfx, RecipesArePairwiseDistinct) {
         }
         EXPECT_TRUE(signatures.insert(sig).second) << "duplicate recipe " << id;
     }
-    EXPECT_EQ(signatures.size(), 31u);
+    EXPECT_EQ(signatures.size(), 60u);
 }
 
 TEST(RelicAcquisitionVfx, NoOpHookHasNoPending) {

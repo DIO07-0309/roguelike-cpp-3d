@@ -1911,6 +1911,934 @@
           "radius": 34
         }
       ]
+    },
+    "relic_gain_blood_charm": {
+      "sfx": "slash",
+      "hit_sfx": "",
+      "camera_shake": 0,
+      "description": "获得圣物 血纹护符 的专属演出",
+      "steps": [
+        {
+          "kind": "slash_arc",
+          "radius": 32,
+          "count": 4,
+          "layers": 1,
+          "duration": 0.35,
+          "delay": 0.0
+        },
+        {
+          "kind": "spark",
+          "radius": 36,
+          "count": 5,
+          "layers": 1,
+          "duration": 0.4,
+          "delay": 0.06
+        },
+        {
+          "kind": "flash",
+          "radius": 40,
+          "count": 6,
+          "layers": 1,
+          "duration": 0.45,
+          "delay": 0.12
+        }
+      ]
+    },
+    "relic_gain_venom_fang": {
+      "sfx": "hit",
+      "hit_sfx": "",
+      "camera_shake": 0,
+      "description": "获得圣物 毒牙 的专属演出",
+      "steps": [
+        {
+          "kind": "smoke",
+          "radius": 40,
+          "count": 6,
+          "layers": 2,
+          "duration": 0.35,
+          "delay": 0.01
+        },
+        {
+          "kind": "ring",
+          "radius": 44,
+          "count": 7,
+          "layers": 2,
+          "duration": 0.4,
+          "delay": 0.07
+        },
+        {
+          "kind": "spark",
+          "radius": 48,
+          "count": 8,
+          "layers": 2,
+          "duration": 0.45,
+          "delay": 0.13
+        }
+      ]
+    },
+    "relic_gain_golden_dice": {
+      "sfx": "ice_crack",
+      "hit_sfx": "",
+      "camera_shake": 0,
+      "description": "获得圣物 金色骰子 的专属演出",
+      "steps": [
+        {
+          "kind": "ring",
+          "radius": 48,
+          "count": 8,
+          "layers": 3,
+          "duration": 0.35,
+          "delay": 0.02
+        },
+        {
+          "kind": "aura",
+          "radius": 52,
+          "count": 9,
+          "layers": 3,
+          "duration": 0.4,
+          "delay": 0.08
+        },
+        {
+          "kind": "flash",
+          "radius": 56,
+          "count": 10,
+          "layers": 3,
+          "duration": 0.45,
+          "delay": 0.14
+        }
+      ]
+    },
+    "relic_gain_hunters_eye": {
+      "sfx": "melee",
+      "hit_sfx": "",
+      "camera_shake": 0,
+      "description": "获得圣物 猎人之眼 的专属演出",
+      "steps": [
+        {
+          "kind": "bolt",
+          "radius": 56,
+          "count": 10,
+          "layers": 1,
+          "duration": 0.35,
+          "delay": 0.03
+        },
+        {
+          "kind": "spark",
+          "radius": 60,
+          "count": 11,
+          "layers": 1,
+          "duration": 0.4,
+          "delay": 0.09
+        },
+        {
+          "kind": "ring",
+          "radius": 64,
+          "count": 12,
+          "layers": 1,
+          "duration": 0.45,
+          "delay": 0.15
+        }
+      ]
+    },
+    "relic_gain_leech_blade": {
+      "sfx": "slash",
+      "hit_sfx": "",
+      "camera_shake": 0,
+      "description": "获得圣物 吸血之刃 的专属演出",
+      "steps": [
+        {
+          "kind": "slash_arc",
+          "radius": 64,
+          "count": 12,
+          "layers": 2,
+          "duration": 0.35,
+          "delay": 0.0
+        },
+        {
+          "kind": "spark",
+          "radius": 68,
+          "count": 13,
+          "layers": 2,
+          "duration": 0.4,
+          "delay": 0.06
+        },
+        {
+          "kind": "flash",
+          "radius": 72,
+          "count": 14,
+          "layers": 2,
+          "duration": 0.45,
+          "delay": 0.12
+        }
+      ]
+    },
+    "relic_gain_war_drum": {
+      "sfx": "melee",
+      "hit_sfx": "",
+      "camera_shake": 0,
+      "description": "获得圣物 战鼓 的专属演出",
+      "steps": [
+        {
+          "kind": "bolt",
+          "radius": 72,
+          "count": 4,
+          "layers": 3,
+          "duration": 0.35,
+          "delay": 0.01
+        },
+        {
+          "kind": "spark",
+          "radius": 76,
+          "count": 5,
+          "layers": 3,
+          "duration": 0.4,
+          "delay": 0.07
+        },
+        {
+          "kind": "ring",
+          "radius": 80,
+          "count": 6,
+          "layers": 3,
+          "duration": 0.45,
+          "delay": 0.13
+        }
+      ]
+    },
+    "relic_gain_battle_totem": {
+      "sfx": "melee",
+      "hit_sfx": "",
+      "camera_shake": 0,
+      "description": "获得圣物 战斗图腾 的专属演出",
+      "steps": [
+        {
+          "kind": "bolt",
+          "radius": 80,
+          "count": 6,
+          "layers": 1,
+          "duration": 0.35,
+          "delay": 0.02
+        },
+        {
+          "kind": "spark",
+          "radius": 84,
+          "count": 7,
+          "layers": 1,
+          "duration": 0.4,
+          "delay": 0.08
+        },
+        {
+          "kind": "ring",
+          "radius": 88,
+          "count": 8,
+          "layers": 1,
+          "duration": 0.45,
+          "delay": 0.14
+        }
+      ]
+    },
+    "relic_gain_iron_heart": {
+      "sfx": "pickup",
+      "hit_sfx": "",
+      "camera_shake": 0,
+      "description": "获得圣物 铁之心 的专属演出",
+      "steps": [
+        {
+          "kind": "aura",
+          "radius": 32,
+          "count": 8,
+          "layers": 2,
+          "duration": 0.35,
+          "delay": 0.03
+        },
+        {
+          "kind": "ring",
+          "radius": 36,
+          "count": 9,
+          "layers": 2,
+          "duration": 0.4,
+          "delay": 0.09
+        },
+        {
+          "kind": "spark",
+          "radius": 40,
+          "count": 10,
+          "layers": 2,
+          "duration": 0.45,
+          "delay": 0.15
+        }
+      ]
+    },
+    "relic_gain_sage_leaf": {
+      "sfx": "heal",
+      "hit_sfx": "",
+      "camera_shake": 0,
+      "description": "获得圣物 贤者之叶 的专属演出",
+      "steps": [
+        {
+          "kind": "ring",
+          "radius": 40,
+          "count": 10,
+          "layers": 3,
+          "duration": 0.35,
+          "delay": 0.0
+        },
+        {
+          "kind": "spark",
+          "radius": 44,
+          "count": 11,
+          "layers": 3,
+          "duration": 0.4,
+          "delay": 0.06
+        },
+        {
+          "kind": "aura",
+          "radius": 48,
+          "count": 12,
+          "layers": 3,
+          "duration": 0.45,
+          "delay": 0.12
+        }
+      ]
+    },
+    "relic_gain_merchant_coin": {
+      "sfx": "pickup",
+      "hit_sfx": "",
+      "camera_shake": 0,
+      "description": "获得圣物 商人硬币 的专属演出",
+      "steps": [
+        {
+          "kind": "spark",
+          "radius": 48,
+          "count": 12,
+          "layers": 1,
+          "duration": 0.35,
+          "delay": 0.01
+        },
+        {
+          "kind": "ring",
+          "radius": 52,
+          "count": 13,
+          "layers": 1,
+          "duration": 0.4,
+          "delay": 0.07
+        },
+        {
+          "kind": "aura",
+          "radius": 56,
+          "count": 14,
+          "layers": 1,
+          "duration": 0.45,
+          "delay": 0.13
+        }
+      ]
+    },
+    "relic_gain_plague_mask": {
+      "sfx": "hit",
+      "hit_sfx": "",
+      "camera_shake": 0,
+      "description": "获得圣物 瘟疫面具 的专属演出",
+      "steps": [
+        {
+          "kind": "smoke",
+          "radius": 56,
+          "count": 4,
+          "layers": 2,
+          "duration": 0.35,
+          "delay": 0.02
+        },
+        {
+          "kind": "ring",
+          "radius": 60,
+          "count": 5,
+          "layers": 2,
+          "duration": 0.4,
+          "delay": 0.08
+        },
+        {
+          "kind": "spark",
+          "radius": 64,
+          "count": 6,
+          "layers": 2,
+          "duration": 0.45,
+          "delay": 0.14
+        }
+      ]
+    },
+    "relic_gain_hunter_gloves": {
+      "sfx": "melee",
+      "hit_sfx": "",
+      "camera_shake": 0,
+      "description": "获得圣物 猎手手套 的专属演出",
+      "steps": [
+        {
+          "kind": "bolt",
+          "radius": 64,
+          "count": 6,
+          "layers": 3,
+          "duration": 0.35,
+          "delay": 0.03
+        },
+        {
+          "kind": "spark",
+          "radius": 68,
+          "count": 7,
+          "layers": 3,
+          "duration": 0.4,
+          "delay": 0.09
+        },
+        {
+          "kind": "ring",
+          "radius": 72,
+          "count": 8,
+          "layers": 3,
+          "duration": 0.45,
+          "delay": 0.15
+        }
+      ]
+    },
+    "relic_gain_traveler_boots": {
+      "sfx": "pickup",
+      "hit_sfx": "",
+      "camera_shake": 0,
+      "description": "获得圣物 旅者之靴 的专属演出",
+      "steps": [
+        {
+          "kind": "ring",
+          "radius": 72,
+          "count": 8,
+          "layers": 1,
+          "duration": 0.35,
+          "delay": 0.0
+        },
+        {
+          "kind": "spark",
+          "radius": 76,
+          "count": 9,
+          "layers": 1,
+          "duration": 0.4,
+          "delay": 0.06
+        },
+        {
+          "kind": "flash",
+          "radius": 80,
+          "count": 10,
+          "layers": 1,
+          "duration": 0.45,
+          "delay": 0.12
+        }
+      ]
+    },
+    "relic_gain_healing_herb": {
+      "sfx": "heal",
+      "hit_sfx": "",
+      "camera_shake": 0,
+      "description": "获得圣物 治愈草药 的专属演出",
+      "steps": [
+        {
+          "kind": "ring",
+          "radius": 80,
+          "count": 10,
+          "layers": 2,
+          "duration": 0.35,
+          "delay": 0.01
+        },
+        {
+          "kind": "spark",
+          "radius": 84,
+          "count": 11,
+          "layers": 2,
+          "duration": 0.4,
+          "delay": 0.07
+        },
+        {
+          "kind": "aura",
+          "radius": 88,
+          "count": 12,
+          "layers": 2,
+          "duration": 0.45,
+          "delay": 0.13
+        }
+      ]
+    },
+    "relic_gain_iron_ring": {
+      "sfx": "pickup",
+      "hit_sfx": "",
+      "camera_shake": 0,
+      "description": "获得圣物 铁戒指 的专属演出",
+      "steps": [
+        {
+          "kind": "aura",
+          "radius": 32,
+          "count": 12,
+          "layers": 3,
+          "duration": 0.35,
+          "delay": 0.02
+        },
+        {
+          "kind": "ring",
+          "radius": 36,
+          "count": 13,
+          "layers": 3,
+          "duration": 0.4,
+          "delay": 0.08
+        },
+        {
+          "kind": "spark",
+          "radius": 40,
+          "count": 14,
+          "layers": 3,
+          "duration": 0.45,
+          "delay": 0.14
+        }
+      ]
+    },
+    "relic_gain_battle_medal": {
+      "sfx": "melee",
+      "hit_sfx": "",
+      "camera_shake": 0,
+      "description": "获得圣物 战斗勋章 的专属演出",
+      "steps": [
+        {
+          "kind": "bolt",
+          "radius": 40,
+          "count": 4,
+          "layers": 1,
+          "duration": 0.35,
+          "delay": 0.03
+        },
+        {
+          "kind": "spark",
+          "radius": 44,
+          "count": 5,
+          "layers": 1,
+          "duration": 0.4,
+          "delay": 0.09
+        },
+        {
+          "kind": "ring",
+          "radius": 48,
+          "count": 6,
+          "layers": 1,
+          "duration": 0.45,
+          "delay": 0.15
+        }
+      ]
+    },
+    "relic_gain_tiny_shield": {
+      "sfx": "pickup",
+      "hit_sfx": "",
+      "camera_shake": 0,
+      "description": "获得圣物 小圆盾 的专属演出",
+      "steps": [
+        {
+          "kind": "aura",
+          "radius": 48,
+          "count": 6,
+          "layers": 2,
+          "duration": 0.35,
+          "delay": 0.0
+        },
+        {
+          "kind": "ring",
+          "radius": 52,
+          "count": 7,
+          "layers": 2,
+          "duration": 0.4,
+          "delay": 0.06
+        },
+        {
+          "kind": "spark",
+          "radius": 56,
+          "count": 8,
+          "layers": 2,
+          "duration": 0.45,
+          "delay": 0.12
+        }
+      ]
+    },
+    "relic_gain_blood_chalice": {
+      "sfx": "ice_crack",
+      "hit_sfx": "",
+      "camera_shake": 0,
+      "description": "获得圣物 血杯 的专属演出",
+      "steps": [
+        {
+          "kind": "ring",
+          "radius": 56,
+          "count": 8,
+          "layers": 3,
+          "duration": 0.35,
+          "delay": 0.01
+        },
+        {
+          "kind": "aura",
+          "radius": 60,
+          "count": 9,
+          "layers": 3,
+          "duration": 0.4,
+          "delay": 0.07
+        },
+        {
+          "kind": "flash",
+          "radius": 64,
+          "count": 10,
+          "layers": 3,
+          "duration": 0.45,
+          "delay": 0.13
+        }
+      ]
+    },
+    "relic_gain_vampire_fang": {
+      "sfx": "slash",
+      "hit_sfx": "",
+      "camera_shake": 0,
+      "description": "获得圣物 吸血獠牙 的专属演出",
+      "steps": [
+        {
+          "kind": "slash_arc",
+          "radius": 64,
+          "count": 10,
+          "layers": 1,
+          "duration": 0.35,
+          "delay": 0.02
+        },
+        {
+          "kind": "spark",
+          "radius": 68,
+          "count": 11,
+          "layers": 1,
+          "duration": 0.4,
+          "delay": 0.08
+        },
+        {
+          "kind": "flash",
+          "radius": 72,
+          "count": 12,
+          "layers": 1,
+          "duration": 0.45,
+          "delay": 0.14
+        }
+      ]
+    },
+    "relic_gain_thunder_core": {
+      "sfx": "lightning",
+      "hit_sfx": "",
+      "camera_shake": 0,
+      "description": "获得圣物 雷霆核心 的专属演出",
+      "steps": [
+        {
+          "kind": "lightning",
+          "radius": 72,
+          "count": 12,
+          "layers": 2,
+          "duration": 0.35,
+          "delay": 0.03
+        },
+        {
+          "kind": "spark",
+          "radius": 76,
+          "count": 13,
+          "layers": 2,
+          "duration": 0.4,
+          "delay": 0.09
+        },
+        {
+          "kind": "flash",
+          "radius": 80,
+          "count": 14,
+          "layers": 2,
+          "duration": 0.45,
+          "delay": 0.15
+        }
+      ]
+    },
+    "relic_gain_emerald_heart": {
+      "sfx": "pickup",
+      "hit_sfx": "",
+      "camera_shake": 0,
+      "description": "获得圣物 翡翠之心 的专属演出",
+      "steps": [
+        {
+          "kind": "aura",
+          "radius": 80,
+          "count": 4,
+          "layers": 3,
+          "duration": 0.35,
+          "delay": 0.0
+        },
+        {
+          "kind": "ring",
+          "radius": 84,
+          "count": 5,
+          "layers": 3,
+          "duration": 0.4,
+          "delay": 0.06
+        },
+        {
+          "kind": "spark",
+          "radius": 88,
+          "count": 6,
+          "layers": 3,
+          "duration": 0.45,
+          "delay": 0.12
+        }
+      ]
+    },
+    "relic_gain_time_fragment": {
+      "sfx": "ice_crack",
+      "hit_sfx": "",
+      "camera_shake": 0,
+      "description": "获得圣物 时之碎片 的专属演出",
+      "steps": [
+        {
+          "kind": "ring",
+          "radius": 32,
+          "count": 6,
+          "layers": 1,
+          "duration": 0.35,
+          "delay": 0.01
+        },
+        {
+          "kind": "ring",
+          "radius": 36,
+          "count": 7,
+          "layers": 1,
+          "duration": 0.4,
+          "delay": 0.07
+        },
+        {
+          "kind": "flash",
+          "radius": 40,
+          "count": 8,
+          "layers": 1,
+          "duration": 0.45,
+          "delay": 0.13
+        }
+      ]
+    },
+    "relic_gain_soul_lantern": {
+      "sfx": "summon",
+      "hit_sfx": "",
+      "camera_shake": 0,
+      "description": "获得圣物 灵魂灯笼 的专属演出",
+      "steps": [
+        {
+          "kind": "aura",
+          "radius": 40,
+          "count": 8,
+          "layers": 2,
+          "duration": 0.35,
+          "delay": 0.02
+        },
+        {
+          "kind": "smoke",
+          "radius": 44,
+          "count": 9,
+          "layers": 2,
+          "duration": 0.4,
+          "delay": 0.08
+        },
+        {
+          "kind": "spark",
+          "radius": 48,
+          "count": 10,
+          "layers": 2,
+          "duration": 0.45,
+          "delay": 0.14
+        }
+      ]
+    },
+    "relic_gain_ancient_crown": {
+      "sfx": "pickup",
+      "hit_sfx": "",
+      "camera_shake": 0,
+      "description": "获得圣物 古代皇冠 的专属演出",
+      "steps": [
+        {
+          "kind": "ring",
+          "radius": 48,
+          "count": 10,
+          "layers": 3,
+          "duration": 0.35,
+          "delay": 0.03
+        },
+        {
+          "kind": "spark",
+          "radius": 52,
+          "count": 11,
+          "layers": 3,
+          "duration": 0.4,
+          "delay": 0.09
+        },
+        {
+          "kind": "flash",
+          "radius": 56,
+          "count": 12,
+          "layers": 3,
+          "duration": 0.45,
+          "delay": 0.15
+        }
+      ]
+    },
+    "relic_gain_infinity_orb": {
+      "sfx": "pickup",
+      "hit_sfx": "",
+      "camera_shake": 0,
+      "description": "获得圣物 无限之球 的专属演出",
+      "steps": [
+        {
+          "kind": "ring",
+          "radius": 56,
+          "count": 12,
+          "layers": 1,
+          "duration": 0.35,
+          "delay": 0.0
+        },
+        {
+          "kind": "spark",
+          "radius": 60,
+          "count": 13,
+          "layers": 1,
+          "duration": 0.4,
+          "delay": 0.06
+        },
+        {
+          "kind": "flash",
+          "radius": 64,
+          "count": 14,
+          "layers": 1,
+          "duration": 0.45,
+          "delay": 0.12
+        }
+      ]
+    },
+    "relic_gain_dragon_heart": {
+      "sfx": "pickup",
+      "hit_sfx": "",
+      "camera_shake": 0,
+      "description": "获得圣物 龙之心 的专属演出",
+      "steps": [
+        {
+          "kind": "aura",
+          "radius": 64,
+          "count": 4,
+          "layers": 2,
+          "duration": 0.35,
+          "delay": 0.01
+        },
+        {
+          "kind": "ring",
+          "radius": 68,
+          "count": 5,
+          "layers": 2,
+          "duration": 0.4,
+          "delay": 0.07
+        },
+        {
+          "kind": "spark",
+          "radius": 72,
+          "count": 6,
+          "layers": 2,
+          "duration": 0.45,
+          "delay": 0.13
+        }
+      ]
+    },
+    "relic_gain_frozen_heart": {
+      "sfx": "pickup",
+      "hit_sfx": "",
+      "camera_shake": 0,
+      "description": "获得圣物 冰霜之心 的专属演出",
+      "steps": [
+        {
+          "kind": "aura",
+          "radius": 72,
+          "count": 6,
+          "layers": 3,
+          "duration": 0.35,
+          "delay": 0.02
+        },
+        {
+          "kind": "ring",
+          "radius": 76,
+          "count": 7,
+          "layers": 3,
+          "duration": 0.4,
+          "delay": 0.08
+        },
+        {
+          "kind": "spark",
+          "radius": 80,
+          "count": 8,
+          "layers": 3,
+          "duration": 0.45,
+          "delay": 0.14
+        }
+      ]
+    },
+    "relic_gain_thunder_orb": {
+      "sfx": "lightning",
+      "hit_sfx": "",
+      "camera_shake": 0,
+      "description": "获得圣物 雷霆宝珠 的专属演出",
+      "steps": [
+        {
+          "kind": "lightning",
+          "radius": 80,
+          "count": 8,
+          "layers": 1,
+          "duration": 0.35,
+          "delay": 0.03
+        },
+        {
+          "kind": "spark",
+          "radius": 84,
+          "count": 9,
+          "layers": 1,
+          "duration": 0.4,
+          "delay": 0.09
+        },
+        {
+          "kind": "flash",
+          "radius": 88,
+          "count": 10,
+          "layers": 1,
+          "duration": 0.45,
+          "delay": 0.15
+        }
+      ]
+    },
+    "relic_gain_blood_pool": {
+      "sfx": "slash",
+      "hit_sfx": "",
+      "camera_shake": 0,
+      "description": "获得圣物 血池 的专属演出",
+      "steps": [
+        {
+          "kind": "slash_arc",
+          "radius": 32,
+          "count": 10,
+          "layers": 2,
+          "duration": 0.35,
+          "delay": 0.0
+        },
+        {
+          "kind": "spark",
+          "radius": 36,
+          "count": 11,
+          "layers": 2,
+          "duration": 0.4,
+          "delay": 0.06
+        },
+        {
+          "kind": "flash",
+          "radius": 40,
+          "count": 12,
+          "layers": 2,
+          "duration": 0.45,
+          "delay": 0.12
+        }
+      ]
     }
   }
 }
