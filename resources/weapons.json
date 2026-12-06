@@ -481,7 +481,7 @@
           "windup": 0.2,
           "hit_frame": 0.3,
           "cancel_window": 0.2,
-          "vfx_recipe": "boss_cone_attack",
+          "vfx_recipe": "skill_blood_slash",
           "camera_shake": 2.4,
           "sfx": "melee"
         }
@@ -573,7 +573,7 @@
           "windup": 0.18,
           "hit_frame": 0.28,
           "cancel_window": 0.2,
-          "vfx_recipe": "boss_cone_attack",
+          "vfx_recipe": "skill_blood_slash",
           "camera_shake": 2.5,
           "sfx": "melee"
         }
@@ -665,7 +665,7 @@
           "windup": 0.16,
           "hit_frame": 0.26,
           "cancel_window": 0.3,
-          "vfx_recipe": "boss_cone_attack",
+          "vfx_recipe": "skill_blood_slash",
           "camera_shake": 2.6,
           "sfx": "melee"
         }
@@ -757,7 +757,7 @@
           "windup": 0.14,
           "hit_frame": 0.24,
           "cancel_window": 0.3,
-          "vfx_recipe": "boss_cone_attack",
+          "vfx_recipe": "skill_blood_slash",
           "camera_shake": 2.7,
           "sfx": "melee"
         }
@@ -1583,7 +1583,7 @@
           "windup": 0.12,
           "hit_frame": 0.22,
           "cancel_window": 0.2,
-          "vfx_recipe": "boss_circle_aoe",
+          "vfx_recipe": "skill_frost_edge",
           "camera_shake": 2.4,
           "sfx": "melee"
         }
@@ -1675,7 +1675,7 @@
           "windup": 0.11,
           "hit_frame": 0.2,
           "cancel_window": 0.2,
-          "vfx_recipe": "boss_circle_aoe",
+          "vfx_recipe": "skill_frost_edge",
           "camera_shake": 2.5,
           "sfx": "melee"
         }
@@ -1766,7 +1766,7 @@
           "windup": 0.1,
           "hit_frame": 0.18,
           "cancel_window": 0.3,
-          "vfx_recipe": "boss_circle_aoe",
+          "vfx_recipe": "skill_frost_edge",
           "camera_shake": 2.6,
           "sfx": "melee"
         }
@@ -1857,7 +1857,7 @@
           "windup": 0.09,
           "hit_frame": 0.16,
           "cancel_window": 0.3,
-          "vfx_recipe": "boss_circle_aoe",
+          "vfx_recipe": "skill_frost_edge",
           "camera_shake": 2.7,
           "sfx": "melee"
         }

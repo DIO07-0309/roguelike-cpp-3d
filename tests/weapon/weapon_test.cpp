@@ -5,6 +5,8 @@
 #include "systems/weapon_component.h"
 #include "systems/hit_detection.h"
 #include "game/combat_feel.h"
+#include "data/vfx_recipe.h"
+#include "systems/vfx_server.h"
 
 // ═══════════════════════════════════════════════════
 // WeaponDef loading tests
@@ -39,6 +41,17 @@ TEST(WeaponDefLoad, All6TypesLoad) {
         auto list = get_weapon_defs_for_type(wt);
         EXPECT_FALSE(list.empty()) << "No weapons for type " << weapon_type_name(wt);
     }
+}
+
+TEST(WeaponRecipe, GeometryClampedToHitRange) {
+    ASSERT_TRUE(load_vfx_recipes("resources/vfx_recipes.json"));
+    // skill_slash 配方几何半径 72 > 判定 32; play_recipe_scaled 必须钳到 32.
+    VFXServer vfx;
+    vfx.play_recipe_scaled("skill_slash", 100.0f, 100.0f,
+                           Direction::RIGHT, 32.0f);
+    ASSERT_FALSE(vfx.effects.empty());
+    for (const auto& e : vfx.effects)
+        EXPECT_LE(e.radius, 32.0f) << "超判定范围: " << e.kind;
 }
 
 TEST(WeaponDefLoad, CameraShakeStaysBelowHitTier) {

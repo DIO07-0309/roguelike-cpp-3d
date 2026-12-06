@@ -303,6 +303,31 @@ void VFXServer::play_recipe(const char* recipe_id, float cx, float cy,
     }
 }
 
+// P1: 武器配方 — 把几何步半径钳到真实判定范围; 粒子/弹道步保留.
+// 不调用 play_recipe: 它会重复播 recipe 的 sfx/shake, 且几何半径是固定值.
+void VFXServer::play_recipe_scaled(const char* recipe_id, float cx, float cy,
+                                   Direction dir, float range_px) {
+    if (!recipe_id || !*recipe_id || range_px <= 0.0f) return;
+    const VFXRecipe* recipe = get_vfx_recipe(recipe_id);
+    if (!recipe) {
+        const std::string prefixed = "skill_" + std::string(recipe_id);
+        recipe = get_vfx_recipe(prefixed.c_str());
+    }
+    if (!recipe) return;  // 不 fallback 固定几何 (会超判定范围)
+    for (const auto& step : recipe->steps) {
+        const std::size_t start = effects.size();
+        _emit_step(*this, step, cx, cy, dir, 0.0f, 0.0f, 1);
+        const bool is_geometry = (step.type == "ring" || step.type == "slash_arc" ||
+            step.type == "cone" || step.type == "shockwave" ||
+            step.type == "explosion" || step.type == "aura");
+        for (std::size_t i = start; i < effects.size(); ++i) {
+            Effect& e = effects[i];
+            if (step.delay > 0) e.start_delay = step.delay;
+            if (is_geometry && e.radius > range_px) e.radius = range_px;
+        }
+    }
+}
+
 // ═══════════════════════════════════════════════════════════════
 // Backward-compat wrappers — all rewritten as primitive compositions
 // ═══════════════════════════════════════════════════════════════

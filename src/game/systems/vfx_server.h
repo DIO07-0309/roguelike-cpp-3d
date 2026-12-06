@@ -65,6 +65,11 @@ public:
     void play_recipe(const char* recipe_id, float cx, float cy, Direction dir = Direction::DOWN,
                      float tx = 0, float ty = 0, int level = 1);
 
+    // P1: 武器专用配方 — 几何步半径钳到真实判定 range (红线: 特效范围 ≤ 判定),
+    // 且不重复播 recipe 的 sfx/camera_shake (武器已有自己的手感出口).
+    void play_recipe_scaled(const char* recipe_id, float cx, float cy,
+                            Direction dir, float range_px);
+
     // ── G5.8: Color preset → Color lookup ──
     static Color preset_color(const std::string& name);
 

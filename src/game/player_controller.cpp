@@ -746,6 +746,19 @@ void PlayerController::_dispatch_weapon_vfx(const WeaponVFXContext& ctx, int wea
     }
 }
 
+// P1: 空挥震幅取武器配置 (已归一化 1.5~2.8, 严格低于命中档).
+static float _whiff_shake(const WeaponDef* def, int stage) {
+    if (!def || stage < 0 || stage >= def->stage_count) return 2.0f;
+    return def->stages[stage].camera_shake;
+}
+
+// P1: 按 stage 配方叠加武器专属特效; 几何半径钳到真实判定 range.
+static void _play_weapon_recipe(VFXServer& vfx, const WeaponDef* def, int stage,
+                                float px, float py, Direction dir, float range_px) {
+    if (!def || stage < 0 || stage >= def->stage_count) return;
+    const std::string& recipe = def->stages[stage].vfx_recipe;
+    if (!recipe.empty()) vfx.play_recipe_scaled(recipe.c_str(), px, py, dir, range_px);
+}
 void PlayerController::_weapon_attack(GameScene& gs, Player& p) {
     // Read stage BEFORE execute advances the combo
     int stage = p.weapon.combo_index();
@@ -760,13 +773,9 @@ void PlayerController::_weapon_attack(GameScene& gs, Player& p) {
     // Feedback always, even on whiff
     p.combo.hit(gs.game_time);
     p._last_attack_time = gs.game_time;
-    // 空挥只表达"挥了": 震幅取 weapons.json.camera_shake (已归一化 1.5~2.8,
-    // 严格低于命中档 3/3/4), 保留 21 把武器的相对差异, 并走同构流派缩放出口.
-    const WeaponDef* shake_def = p.weapon.current_def();
-    float s = 2.0f;
-    if (shake_def && stage >= 0 && stage < shake_def->stage_count)
-        s = shake_def->stages[stage].camera_shake;
-    gs._presentation.trigger_shake(s * gs._presentation.get_theme().camera.shake_scale);
+    // 空挥只表达"挥了", 走与命中同构的流派缩放出口.
+    gs._presentation.trigger_shake(_whiff_shake(p.weapon.current_def(), stage) *
+        gs._presentation.get_theme().camera.shake_scale);
     // G9: Per-weapon per-stage VFX (comprehensive)
     VFXServer vfx;
     float px = p.entity.rect.x + p.entity.rect.width/2;
@@ -778,6 +787,7 @@ void PlayerController::_weapon_attack(GameScene& gs, Player& p) {
     WeaponVFXContext ctx{gs, vfx, p, px, py, stage, stage_geo,
                          stage_geo.direction.x, stage_geo.direction.y, results};
     _dispatch_weapon_vfx(ctx, (int)wt);
+    _play_weapon_recipe(vfx, def, stage, px, py, p.direction, stage_geo.range_px);
     // P3-combo: 盖真实判定几何 (尺寸取 stage_geo 原值, 不乘表现系数).
     stamp_weapon_geometry(vfx.effects, stage_geo);
     for (auto& e : vfx.effects) gs.active_effects.push_back(e);
