@@ -7,6 +7,8 @@
 #include "ai/player_behavior/player_habit_profile.h"
 #include "data/weapon_defs.h"   // M4.3: CROSSBOW 槽查询
 #include "vfx_server.h"
+#include "presentation_system_director.h"  // B5: 识别反馈 (屏震/闪屏)
+#include "combat_feel.h"                   // B5: SHAKE_LIGHT
 #include "core/logger.h"
 #include "core/service_locator.h"        // G10.7-fix: 时停演出音效
 #include "game/audio/audio_server.h"
@@ -41,17 +43,30 @@ static const char* _tactic_callout(MirrorTactic t, const PlayerHabitProfile& p) 
     }
 }
 
+// B5: 8s 周期前 4s 反制 / 后 4s 破绽 (纯函数, 便于单测)
+bool MirrorCombatDirector::build_window_active(bool reacted, float timer) {
+    if (!reacted) return false;
+    return std::fmod(timer, 8.0f) < 4.0f;
+}
+
+bool MirrorCombatDirector::_build_reaction_active() const {
+    return build_window_active(_build_react.reacted, _build_window_timer);
+}
+
 // ── M4.1: 画像 + 态势 → 战术状态 (带切换冷却防抖动) ──
 void MirrorCombatDirector::_update_tactic(const PlayerHabitProfile& profile,
                                           float dist, float player_hp_pct) {
     if (_tactic_timer > 0) return;
     MirrorTactic next = decide_tactic(profile, dist, player_hp_pct);
+    // B5: 反制窗口内构筑身份优先于基础战术; 窗口外完全回到画像.
+    if (_build_reaction_active() && _build_counter.tactic != MirrorTactic::ADAPTIVE)
+        next = _build_counter.tactic;
     if (next != _tactic) {
         _tactic = next;
         _tactic_timer = 3.0f;   // 3s 内不再切换
         LOG_INFO("[MIRROR] 战术切换 → %s", tactic_name());
-        // M1: 战术适应播报 (每个战术一次, 玩家可读)
-        _emit_callout(_tactic_callout(_tactic, profile), 3.5f);
+        // M1: 战术适应播报 (每个战术一次, 玩家可读); B5 识别后静默, 只留日志
+        if (!_b5_silent) _emit_callout(_tactic_callout(_tactic, profile), 3.5f);
     }
 }
 
@@ -84,9 +99,48 @@ MirrorTactic MirrorCombatDirector::decide_tactic(
     return MirrorTactic::ADAPTIVE;   // 无匹配 → 平衡 (与原行为一致)
 }
 
+// ── B5: 构筑 → 反制配置表 (索引 = BuildType 枚举值, 顺序与 build_score.h 一致) ──
+// 只调战术/槽/技能偏好/距离; 不加任何数值。台词克制, 不宣告"你已死"。
+static const BuildCounter kBuildCounters[] = {
+    /*NONE*/            {MirrorTactic::ADAPTIVE,     false, -1, 1.00f, nullptr},
+    /*BERSERKER*/       {MirrorTactic::KITE,         true,  -1, 1.10f, "回响: 「你的连段我见过 — 现在轮到我选距离」"},
+    /*FIRE_MAGE*/       {MirrorTactic::ENGAGE_MELEE, false, -1, 0.90f, "回响: 「站在远处烧？我偏要贴近」"},
+    /*POISON_MASTER*/   {MirrorTactic::KITE,         true,   2, 1.10f, "回响: 「毒是慢性子，我比你更快」"},
+    /*TIME_MASTER*/     {MirrorTactic::ENGAGE_MELEE, false, -1, 0.90f, "回响: 「别指望时停救你第二次」"},
+    /*SUPPORT*/         {MirrorTactic::ENGAGE_MELEE, false,  0, 0.90f, "回响: 「你的治疗追不上我」"},
+    /*PROJECTILE*/      {MirrorTactic::ENGAGE_MELEE, false, -1, 0.85f, "回响: 「弹幕需要距离，我拿走它」"},
+    /*ICE_MAGE*/        {MirrorTactic::ENGAGE_MELEE, false,  0, 0.90f, "回响: 「冻结之前，我先到」"},
+    /*LIGHTNING_MAGE*/  {MirrorTactic::OPEN_RANGED,  true,  -1, 1.15f, "回响: 「雷要蓄力，我不给你时间」"},
+    /*BLEED_BLADE*/     {MirrorTactic::KITE,         true,  -1, 1.10f, "回响: 「流血要交换，我不换」"},
+    /*SHADOW_STRIKER*/  {MirrorTactic::ADAPTIVE,     false, -1, 0.85f, "回响: 「连击的起手，我记住了」"},
+    /*JUGGERNAUT*/      {MirrorTactic::OPEN_RANGED,  true,   3, 1.15f, "回响: 「硬壳而已，我绕过去」"},
+    /*SUMMON_LORD*/     {MirrorTactic::OPEN_RANGED,  false,  3, 1.15f, "回响: 「你的军团，怕的是范围」"},
+};
+
+BuildCounter MirrorCombatDirector::counter_for_build(BuildType bt) {
+    const int idx = (int)bt;
+    constexpr int n = (int)(sizeof(kBuildCounters) / sizeof(kBuildCounters[0]));
+    return (idx > 0 && idx < n) ? kBuildCounters[idx] : BuildCounter{};
+}
+
+// B5: 触发判定 (纯函数). progress 仅作"构筑成立"门, 动作计数才是核心循环信号.
+bool MirrorCombatDirector::should_trigger_build_reaction(
+        const BuildReactionState& st, BuildType bt, float progress) {
+    if (bt == BuildType::NONE || st.reacted) return false;
+    if (st.observing || st.combat_time < 5.0f) return false;
+    if (st.skill_actions < 2 && st.attack_actions < 6) return false;
+    return progress >= 0.4f;
+}
+
 // ── M4.1: 按战术挑选技能 (替代循环轮转: 远程消耗优先弹幕/AOE, 压进优先近战/时停) ──
 int MirrorCombatDirector::_pick_skill_for_tactic() const {
     if (_skills.empty()) return -1;
+    // B5: 反制窗口内优先构筑反制对应的技能类型 (不覆盖窗口外逻辑).
+    if (_build_reaction_active() && _build_counter.skill_type_bias >= 0) {
+        for (size_t i = 0; i < _skills.size(); i++)
+            if (_skills[i].skill_type == _build_counter.skill_type_bias)
+                return (int)i;
+    }
     int best = _skill_idx;
     for (size_t i = 0; i < _skills.size(); i++) {
         const auto& ms = _skills[i];
@@ -127,7 +181,7 @@ void MirrorCombatDirector::_switch_to_slot(const MirrorWeaponSlot& slot) {
     snprintf(callout, sizeof(callout), "回响: 「换成%s — 让你尝尝被克制的滋味」",
              weapon_type_name((WeaponType)slot.type));
     LOG_INFO("[MIRROR] 武器切换 → %s", weapon_type_name((WeaponType)slot.type));
-    _emit_callout(callout, 2.5f);
+    if (!_b5_silent) _emit_callout(callout, 2.5f);
 }
 
 // 战术 → 期望武器族, 切换冷却 2.5s 防抖 (独立于战术冷却)
@@ -298,6 +352,13 @@ void MirrorCombatDirector::init(const Player* player, Monster* boss,
 
     _init_mirror_skills(player);
 
+    // B5: 记录构筑身份但不暴露 (反应在核心循环启动后才生效).
+    _build_identity = calculate_build(player).identify();
+    _build_react = BuildReactionState{};
+    _build_counter = counter_for_build(_build_identity);
+    _build_window_timer = 0.0f;
+    _b5_silent = false;
+
     // ── M1: "它真的在学我" ──
     mirror_init_learning(_skills, _skill_idx, _skill_cd_timer,
                         _slot_melee.cd, agent);
@@ -383,6 +444,39 @@ void MirrorCombatDirector::_tick_player_feedback(Player* player, double game_tim
     PlayerActionType actual = _detect_player_action(player, game_time,
                                                     pdx, pdy, &_last_player_hp);
     if (actual != PlayerActionType::NONE) _agent->observe_actual(actual);
+    // B5: 累计核心循环动作 (不做二次检测, 复用本帧识别结果)
+    if (actual == PlayerActionType::SKILL) _build_react.skill_actions++;
+    else if (actual == PlayerActionType::ATTACK) _build_react.attack_actions++;
+}
+
+// B5: 每帧累计战斗时间/阶段, 满足条件时只触发一次 (不消耗 RNG).
+void MirrorCombatDirector::_tick_build_reaction(float dt, Player* player) {
+    _build_window_timer += dt;   // 反应窗口周期 (未触发时无意义)
+    const bool window_now = _build_reaction_active();
+    if (_build_react.reacted && window_now != _build_window_was_active) {
+        _tactic_timer = 0.0f;   // 窗口边界: 立即重算, 保证破绽期真的回 base
+        _build_window_was_active = window_now;
+    }
+    if (_build_identity == BuildType::NONE || _build_react.reacted) return;
+    _build_react.combat_time += dt;
+    _build_react.observing = !_agent || _agent->current_phase() < 2;
+    if (_build_react.observing || _build_react.combat_time < 5.0f) return;
+    if (_build_react.skill_actions < 2 && _build_react.attack_actions < 6) return;
+    // progress 计算较重, 只在动作信号已达标后才算.
+    const float progress = calculate_build(player).progress(_build_identity);
+    if (!should_trigger_build_reaction(_build_react, _build_identity, progress)) return;
+    _build_react.reacted = true;
+    _build_window_timer = 0.0f;   // 立即进入第一个反制窗口
+    _b5_silent = true;           // 之后不再反复弹提示
+    _emit_callout(_build_counter.line ? _build_counter.line
+                                      : "回响: 「你的构筑, 我认得」", 3.5f);
+    if (auto* pres = ServiceLocator::get<PresentationSystemDirector>()) {
+        pres->trigger_shake(CombatFeelSystem::SHAKE_LIGHT *
+                            pres->get_theme().camera.shake_scale);
+        pres->trigger_hit_flash(0.12f);
+    }
+    LOG_INFO("[MIRROR] B5 构筑识别 → %s (tactic=%d)",
+             BuildScore{}.build_name_cn(_build_identity), (int)_build_counter.tactic);
 }
 
 bool MirrorCombatDirector::tick(float dt, Monster* boss, Player* player,
@@ -396,6 +490,8 @@ bool MirrorCombatDirector::tick(float dt, Monster* boss, Player* player,
 
     // M4.1: 战术状态机 — 画像 + 态势驱动 (带切换冷却)
     _tick_tactical_state(dt, player, dist);
+    // B5: 构筑专属反应检测 (批次 1: 只检测/记录, 不改战术)
+    _tick_build_reaction(dt, player);
     // M4e/M2: 闪避检测 + 动作识别反馈
     _tick_player_feedback(player, game_time);
 

@@ -3,6 +3,7 @@
 #include <string>
 #include <functional>
 #include "types/weapon_types.h"
+#include "build_score.h"   // B5: BuildType
 #include "ai/player_behavior/player_action.h"
 #include "ai/mirror/mirror_agent.h"
 
@@ -35,6 +36,25 @@ enum class MirrorTactic : int {
     ADAPTIVE = 3      // 平衡: 按距离自动切换 (默认)
 };
 
+// ── B5: 构筑身份 → 镜像反应 (克制而非取消) ──
+// 只复用现有手段: 战术 / 武器槽 / 技能类型偏好 / 距离 / 台词.
+struct BuildCounter {
+    MirrorTactic tactic = MirrorTactic::ADAPTIVE;
+    bool  prefer_ranged = false;   // 反应窗口内的武器槽偏好
+    int   skill_type_bias = -1;     // -1=无偏好; 否则优先该技能类型
+    float dist_scale = 1.0f;        // 期望距离倍率 (留反制空间)
+    const char* line = nullptr;     // 首次识别台词 (仅播一次)
+};
+
+// B5 检测状态 (纯数据, 便于单测; 不消耗 RNG).
+struct BuildReactionState {
+    bool  reacted = false;
+    bool  observing = true;   // 镜像观察期 (phase < 2)
+    int   skill_actions = 0;
+    int   attack_actions = 0;
+    float combat_time = 0.0f;
+};
+
 // ── M4.3: 镜像武器槽 — 近战槽(玩家武器) / 远程槽(CROSSBOW) ──
 struct MirrorWeaponSlot {
     int  type = (int)WeaponType::FIST;
@@ -63,6 +83,13 @@ public:
     // M4.1 验证: 画像+态势 → 战术决策 (纯函数, 无副作用 — 便于单测三场景)
     static MirrorTactic decide_tactic(const PlayerHabitProfile& profile,
                                       float dist, float player_hp_pct);
+    // B5: 构筑 → 反制配置 / 触发判定 (纯函数, 可单测)
+    static BuildCounter counter_for_build(BuildType bt);
+    static bool should_trigger_build_reaction(const BuildReactionState& st,
+                                              BuildType bt, float progress);
+    // B5: 反应窗口 — 8s 周期内前 4s 反制, 后 4s 回 base (给玩家反制/诱导空间)
+    static bool build_window_active(bool reacted, float timer);
+    bool _build_reaction_active() const;
     // ── M4.2: 镜像专属真冻结 — 玩家禁移动/攻击, Echo 可行动 ──
     // 冻结计时 (秒), >0 表示玩家被镜像时停冻结中; 在 tick() 内递减
     bool freeze_active() const { return _freeze_timer > 0.0f; }
@@ -167,6 +194,14 @@ private:
     float _last_player_x = 0.0f;   // 玩家闪避检测
     float _last_player_y = 0.0f;
     float _last_player_hp = 0.0f;  // M2: 玩家喝药检测 (HP 上升判定)
+    // ── B5: 构筑专属反应 ──
+    BuildType _build_identity = BuildType::NONE;
+    BuildReactionState _build_react;
+    BuildCounter _build_counter;    // init 时按构筑缓存
+    float _build_window_timer = 0.0f;
+    bool _build_window_was_active = false;  // 窗口边界检测 (破绽期立即回 base)
+    bool _b5_silent = false;         // 识别后抑制常规 callout
+    void _tick_build_reaction(float dt, Player* player);
     // M1: 适应播报通道
     std::function<void(const char*, float)> _callout_sink;
     void _emit_callout(const char* msg, float dur = 3.0f) {
