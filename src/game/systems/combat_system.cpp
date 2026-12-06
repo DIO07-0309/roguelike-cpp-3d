@@ -592,6 +592,8 @@ static void _parse_relic_effect_enum(const std::string& key, const char*& p,
         else if (v == "deal_aoe_damage") eff.type = RelicEffectType::DEAL_AOE_DAMAGE;
         else if (v == "damage_reduction") eff.type = RelicEffectType::DAMAGE_REDUCTION;
         else if (v == "death_save") eff.type = RelicEffectType::DEATH_SAVE;  // P2
+        else if (v == "add_shield") eff.type = RelicEffectType::ADD_SHIELD;  // P2
+        else if (v == "damage_bonus") eff.type = RelicEffectType::DAMAGE_BONUS;  // P2
     } else if (key == "target") {
         std::string v = _read_string(p);
         if (v == "self") eff.target = RelicTarget::SELF;

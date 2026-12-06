@@ -78,6 +78,11 @@ void RelicEffectProcessor::_apply_on_floor_enter(
 {
     if (eff.type == RelicEffectType::ADD_BUFF) {
         apply_buff(player, eff.buff_id, eff.value2);
+    } else if (eff.type == RelicEffectType::ADD_SHIELD) {
+        // P2: value=最大生命比例; 1.0 表示全额 (value2 可作为固定值).
+        const float gain = (eff.value > 0.0f)
+            ? player->combat.max_hp * eff.value : (float)eff.value2;
+        player->combat.shield_hp += gain;
     }
 }
 
@@ -107,13 +112,48 @@ void RelicEffectProcessor::static_on_pre_damage(
         auto* def = get_relic_def(relic.id);
         if (!def || def->effects.empty()) continue;
         for (auto& eff : def->effects) {
-            if (eff.trigger == RelicTrigger::PRE_DAMAGE) {
-                if (eff.type == RelicEffectType::DAMAGE_REDUCTION) {
-                    if ((float)(rng() % 1000) / 1000.0f < eff.chance) {
-                        ctx.final_damage = static_cast<int>(
-                            ctx.final_damage * (1.0f - eff.value));
-                    }
+            if (eff.trigger == RelicTrigger::PRE_DAMAGE &&
+                eff.type == RelicEffectType::DAMAGE_BONUS) {
+                // P2: 出伤加成 (assassin_mark); buff_id 非空时要求玩家持有该 buff.
+                if (!eff.buff_id.empty()) {
+                    bool held = false;
+                    for (const auto& b : player->active_buffs)
+                        if (b.id == eff.buff_id) { held = true; break; }
+                    if (!held) continue;
                 }
+                if ((float)(rng() % 1000) / 1000.0f < eff.chance) {
+                    ctx.final_damage = static_cast<int>(
+                        ctx.final_damage * (1.0f + eff.value));
+                }
+            }
+        }
+    }
+}
+
+// P2: 玩家受伤减免 + 低血触发 (CombatStats 回调, 所有 take_damage 自动经过).
+void RelicEffectProcessor::static_on_incoming_damage(Player* player, int& amount) {
+    if (!player || amount <= 0) return;
+    // P2: 暗影面纱自带 20% 减伤 (night_veil / shadow_cloak 共用此 buff).
+    for (const auto& b : player->active_buffs)
+        if (b.id == "shadow_veil") { amount = (int)(amount * 0.80f); break; }
+    for (auto& relic : player->relics) {
+        auto* def = get_relic_def(relic.id);
+        if (!def || def->effects.empty()) continue;
+        for (auto& eff : def->effects) {
+            if (eff.trigger == RelicTrigger::PRE_DAMAGE &&
+                eff.type == RelicEffectType::DAMAGE_REDUCTION) {
+                if ((float)(rng() % 1000) / 1000.0f < eff.chance)
+                    amount = (int)(amount * (1.0f - eff.value));
+            } else if (eff.trigger == RelicTrigger::ON_HURT &&
+                       eff.type == RelicEffectType::ADD_BUFF) {
+                // 低血阈值 (value=0.30) 且未持有该 buff 时施加一次.
+                if (player->combat.max_hp <= 0 ||
+                    (float)player->combat.current_hp / player->combat.max_hp > eff.value)
+                    continue;
+                bool held = false;
+                for (const auto& b : player->active_buffs)
+                    if (b.id == eff.buff_id) { held = true; break; }
+                if (!held) apply_buff(player, eff.buff_id, eff.value2);
             }
         }
     }

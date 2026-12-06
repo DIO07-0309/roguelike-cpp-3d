@@ -42,6 +42,27 @@ TEST(RelicEffect, DeathSaveDataIsHonestAndParsed) {
     }
 }
 
+TEST(RelicEffect, Batch2ShieldVeilAndReductionData) {
+    ASSERT_TRUE(load_relic_defs("resources/relics.json"));
+    struct Expect { const char* id; RelicTrigger trigger; RelicEffectType type; };
+    const Expect table[] = {
+        {"bastion_shield", RelicTrigger::ON_FLOOR_ENTER, RelicEffectType::ADD_SHIELD},
+        {"tiny_shield",    RelicTrigger::PRE_DAMAGE,      RelicEffectType::DAMAGE_REDUCTION},
+        {"assassin_mark",  RelicTrigger::PRE_DAMAGE,      RelicEffectType::DAMAGE_BONUS},
+        {"night_veil",     RelicTrigger::ON_HURT,         RelicEffectType::ADD_BUFF},
+        {"shadow_cloak",   RelicTrigger::ON_FLOOR_ENTER,  RelicEffectType::ADD_BUFF},
+        {"soul_lantern",   RelicTrigger::ON_FLOOR_ENTER,  RelicEffectType::ADD_SHIELD},
+    };
+    for (const auto& e : table) {
+        const RelicDef* def = get_relic_def(e.id);
+        ASSERT_NE(def, nullptr) << e.id;
+        bool found = false;
+        for (const auto& eff : def->effects)
+            if (eff.trigger == e.trigger && eff.type == e.type) found = true;
+        EXPECT_TRUE(found) << e.id << " 缺少预期执行路径";
+    }
+}
+
 // main.cpp 中的字体全局在测试中桩化 (与 floor_lifecycle_test.cpp 一致)
 Font g_font = {0};
 Font g_font_small = {0};
@@ -201,21 +222,27 @@ TEST(RelicEffect, OnKillAoEHitsBystandersNeverTheVictim) {
 
 // ── 契约 9: tiny_shield 减伤永不超过原值, 且确实会触发 ───────
 // chance 0.1 / value 0.5 → 命中时 100 → 50; 1000 次内必然至少触发一次。
-TEST(RelicEffect, PreDamageReductionNeverIncreasesDamage) {
+TEST(RelicEffect, DamageReductionAppliesToIncomingNotOutgoing) {
     load_defs();
     auto player = make_player();
     player->add_relic("tiny_shield", PersistenceScope::RUN);
 
+    // P2: 旧实现把减伤作用于玩家出伤 (自己伤害减半) — 现在出伤不受影响.
+    DamageContext ctx;
+    ctx.final_damage = 100;
+    for (int i = 0; i < 100; ++i)
+        RelicEffectProcessor::static_on_pre_damage(ctx, player.get());
+    EXPECT_EQ(ctx.final_damage, 100) << "小圆盾不得削减玩家自己的输出";
+
+    // 受伤路径才减伤.
     int min_after = 1000000, max_after = 0;
     for (int i = 0; i < 1000; ++i) {
-        DamageContext ctx;
-        ctx.final_damage = 100;
-        RelicEffectProcessor::static_on_pre_damage(ctx, player.get());
-        min_after = std::min(min_after, ctx.final_damage);
-        max_after = std::max(max_after, ctx.final_damage);
+        int dmg = 100;
+        RelicEffectProcessor::static_on_incoming_damage(player.get(), dmg);
+        min_after = std::min(min_after, dmg);
+        max_after = std::max(max_after, dmg);
     }
-
     EXPECT_LE(max_after, 100) << "减伤不得放大伤害";
-    EXPECT_EQ(min_after, 50) << "命中时应为 100 × (1 - 0.5)";
+    EXPECT_EQ(min_after, 50) << "受伤时应为 100 × (1 - 0.5)";
     EXPECT_LT(min_after, max_after) << "1000 次内减伤从未触发";
 }

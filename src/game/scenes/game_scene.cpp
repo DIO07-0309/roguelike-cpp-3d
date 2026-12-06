@@ -670,11 +670,7 @@ void GameScene::_refresh_player_for_floor() {
     if (_sim_mode) _sim_hp_prev = player->combat.current_hp; // Q3.2: 入场回满不计入治疗统计
     player->reset_attack_timers();
 
-    // D8: soul_lantern — 进入新楼层获得 attack_up + heal 10
-    if (player_has_relic(player.get(), "soul_lantern")) {
-        apply_buff(player.get(), "attack_up", 1);
-        heal_player(player.get(), 10);
-    }
+    // P2: soul_lantern 改为 effects 数据驱动 (原硬编码 attack_up+heal10 已移除, 避免双重结算).
 
     // M1A.1: 新遗物系统 on_floor_enter
     _combat.relic_fx().on_floor_enter(player.get());

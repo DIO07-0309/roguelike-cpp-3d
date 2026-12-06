@@ -4,6 +4,7 @@
 #include <unordered_map>
 #include <vector>
 #include <algorithm>
+#include <functional>
 
 // ============================================================
 // CombatStats — 战斗属性组件 (组合模式)
@@ -47,6 +48,9 @@ struct CombatStats {
 
     // D3 Step3 E3: 护盾 (SelfHeal Evo3 设置)
     float shield_hp = 0.0f;
+
+    // P2: 玩家受伤减免回调 (由 Player 构造时设置; 怪物默认空). 直接修改传入伤害值.
+    std::function<void(int&)> incoming_damage_mod;
 
     // F10.1: Domain boss invulnerability (set by BossSystemDirector)
     bool domain_invulnerable = false;

@@ -21,6 +21,8 @@ public:
     // Static entry points (follows ElementResolver pattern)
     static void static_on_hit(Player* player, Monster* target);
     static void static_on_pre_damage(DamageContext& ctx, Player* player);
+    // P2: 玩家受伤路径 (由 CombatStats::incoming_damage_mod 调用)
+    static void static_on_incoming_damage(Player* player, int& amount);
     // PASSIVE apply/remove — 调用点: Player::add_relic / remove_relic, RewardManager
     static void apply_passive_for_relic(Player* player, const std::string& relic_id);
     static void remove_passive_for_relic(Player* player, const std::string& relic_id);

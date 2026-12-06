@@ -206,18 +206,18 @@
 
 | id | 新文案 | 新机制 |
 |---|---|---|
-| `bastion_shield` | 每进入一层获得 1 层护盾，可吸收 15% 最大生命的伤害 | `on_floor_enter` add_shield：15% max_hp |
+| `bastion_shield` | 每进入一层获得吸收 15% 最大生命伤害的护盾 | `on_floor_enter` add_shield：15% max_hp |
 | `tiny_shield` | 受到攻击时 10% 概率减免 50% 伤害 | **修正现有 PRE_DAMAGE 的作用对象**：改为玩家受伤路径（见 5.2） |
-| `iron_determination` | 防御 +10；每有 1 层防御类 buff，防御额外 +2 | `passive` modify_stat defense +10 + 动态层数据修正 |
-| `soul_lantern` | 进入新楼层获得 1 层攻击强化和 1 层护盾 | `on_floor_enter` 保留 attack_up，移除回 10HP，补 add_shield |
-| `night_veil` | 生命低于 30% 时获得暗影面纱，受到伤害 -20% | `on_hurt` 检测 hp<30% → 施加 shadow_veil buff（减伤 20%），一次性 |
+| `iron_determination` | 防御 +10 | `passive` modify_stat physical_defense +10（builder 裁量：去掉动态层数修正，避免双重真源） |
+| `soul_lantern` | 进入新楼层获得 1 层攻击强化和吸收 10% 最大生命伤害的护盾 | `on_floor_enter` 保留 attack_up，移除回 10HP 硬编码，补 add_shield（数据驱动，避免双重结算） |
+| `night_veil` | 生命低于 30% 时获得暗影面纱，受到伤害 -20% | `on_hurt` 检测 hp<30% → 施加 shadow_veil buff；shadow_veil 在受伤回调中自带 20% 减伤 |
 
 ### 6.3 隐身 / 暗影（3）
 
 | id | 新文案 | 新机制 |
 |---|---|---|
-| `shadow_cloak` | 首次进入楼层时隐身 3 秒，期间怪物不会主动锁定你 | `on_floor_enter` apply_invisibility 3s（每层一次） |
-| `assassin_mark` | 对尚未察觉你的目标造成的伤害 ×1.5 | `on_hit` 检测目标未锁定状态 → 伤害 ×1.5（原文案 ×2.5 改为克制版） |
+| `shadow_cloak` | 每次进入楼层获得 3 秒暗影面纱，期间受到伤害 -20% | `on_floor_enter` add_buff shadow_veil（复用 buff，不新增 AI 警觉状态） |
+| `assassin_mark` | 暗影面纱期间造成的伤害 +25% | `PRE_DAMAGE` damage_bonus，buff_id=shadow_veil（复用出伤钩子，不新增 AI 状态） |
 | `night_veil` | 见 6.2 | — |
 
 ### 6.4 技能 / 冷却（5）

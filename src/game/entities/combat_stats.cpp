@@ -8,6 +8,7 @@ CombatStats::CombatStats(int hp, int atk, int pdef, int mdef)
 int CombatStats::take_damage(int amount) {
     if (!is_alive) return 0;
     if (amount < 0) amount = 0;
+    if (incoming_damage_mod) incoming_damage_mod(amount);  // P2: 圣物受伤减免
     // F10.1: Domain boss invulnerability
     if (domain_invulnerable) return 0;
     // F10.2: Vulnerable phase damage multiplier

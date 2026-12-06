@@ -27,7 +27,7 @@
 
   {"id":"phoenix_feather","name":"凤凰羽毛","short_name":"凤","desc":"死亡时保留1点生命并恢复20%最大生命，获得吸收30%最大生命伤害的护盾(每局1次)","rarity":"epic","param":0.20,"hud_color":[255,120,40],"effects":[{"trigger":"on_death","type":"death_save","hp_ratio":0,"reduce":0.30,"uses":1}]},
   {"id":"time_fragment","name":"时之碎片","short_name":"时","desc":"击杀怪物时5%概率刷新所有技能冷却","rarity":"epic","param":0.05,"hud_color":[180,200,255]},
-  {"id":"soul_lantern","name":"灵魂灯笼","short_name":"魂","desc":"进入新楼层时获得1层攻击强化和1层护盾","rarity":"epic","param":1,"hud_color":[180,220,100]},
+  {"id":"soul_lantern","name":"灵魂灯笼","short_name":"魂","desc":"进入新楼层获得1层攻击强化和吸收10%最大生命伤害的护盾","rarity":"epic","param":1,"hud_color":[180,220,100],"effects":[{"trigger":"on_floor_enter","type":"add_buff","buff_id":"attack_up","value2":1},{"trigger":"on_floor_enter","type":"add_shield","value":0.10}]},
   {"id":"ancient_crown","name":"古代皇冠","short_name":"冠","desc":"攻击+8% 移速+5% 最大生命+8","rarity":"epic","param":0.08,"param2":8,"hud_color":[255,200,80]},
   {"id":"chaos_dice","name":"混沌骰子","short_name":"混","desc":"使用技能时30%概率不消耗冷却","rarity":"epic","param":0.30,"hud_color":[255,100,200]},
 
@@ -50,13 +50,13 @@
   {"id":"sacrificial_dagger","name":"血祭匕首","short_name":"祭","desc":"攻击消耗3%HP 造成40%额外流血","rarity":"rare","param":0.40,"hud_color":[160,20,50],"tags":["bleed","combo"]},
   {"id":"hemoplague","name":"血疫","short_name":"疫","desc":"流血可传染(50%概率跳向附近敌人)","rarity":"legendary","param":0.50,"hud_color":[140,10,30],"tags":["bleed","aoe","dot"]},
 
-  {"id":"shadow_cloak","name":"暗影斗篷","short_name":"影","desc":"首次进入楼层时获得3秒隐身","rarity":"rare","param":3.0,"hud_color":[60,20,120],"tags":["time","melee"]},
-  {"id":"assassin_mark","name":"刺客印记","short_name":"刺","desc":"对隐身目标造成的伤害×2.5","rarity":"epic","param":2.5,"hud_color":[100,30,180],"tags":["time","combo"]},
-  {"id":"night_veil","name":"夜幕","short_name":"夜","desc":"生命低于30%→永久获得暗影面纱","rarity":"epic","param":0.30,"hud_color":[40,15,100],"tags":["time","defense"]},
+  {"id":"shadow_cloak","name":"暗影斗篷","short_name":"暗","desc":"每次进入楼层获得3秒暗影面纱，期间受到伤害-20%","rarity":"rare","param":3.0,"hud_color":[100,60,150],"tags":["time","melee"],"effects":[{"trigger":"on_floor_enter","type":"add_buff","buff_id":"shadow_veil","value2":1}]},
+  {"id":"assassin_mark","name":"刺客印记","short_name":"刺","desc":"暗影面纱期间造成的伤害+25%","rarity":"epic","param":0.25,"hud_color":[160,60,180],"tags":["time","combo"],"effects":[{"trigger":"pre_damage","type":"damage_bonus","buff_id":"shadow_veil","value":0.25,"chance":1.0}]},
+  {"id":"night_veil","name":"夜幕","short_name":"夜","desc":"生命低于30%时获得暗影面纱，受到伤害-20%","rarity":"epic","param":0.30,"hud_color":[90,50,140],"tags":["time","defense"],"effects":[{"trigger":"on_hurt","type":"add_buff","buff_id":"shadow_veil","value":0.30,"value2":1}]},
 
-  {"id":"bastion_shield","name":"堡垒之盾","short_name":"堡","desc":"每层防御提升额外+1%护盾","rarity":"common","param":0.01,"hud_color":[140,160,200],"tags":["defense","support"]},
+  {"id":"bastion_shield","name":"堡垒之盾","short_name":"堡","desc":"每进入一层获得吸收15%最大生命伤害的护盾","rarity":"rare","param":0.15,"hud_color":[120,180,255],"tags":["defense","support"],"effects":[{"trigger":"on_floor_enter","type":"add_shield","value":0.15}]},
   {"id":"unyielding","name":"不屈","short_name":"屈","desc":"每层前2次致死伤害保留1点生命","rarity":"epic","param":2.0,"hud_color":[180,180,200],"tags":["defense","heal"],"effects":[{"trigger":"on_death","type":"death_save","hp_ratio":0,"uses":2,"per_floor":true}]},
-  {"id":"iron_determination","name":"钢铁意志","short_name":"钢","desc":"防御+10 每有一个防御buff额外+2","rarity":"rare","param":10.0,"hud_color":[160,160,180],"tags":["defense","heavy"]},
+  {"id":"iron_determination","name":"钢铁意志","short_name":"钢","desc":"防御+10","rarity":"rare","param":10.0,"hud_color":[180,190,210],"tags":["defense","heavy"],"effects":[{"trigger":"passive","type":"modify_stat","stat":"physical_defense","value":10}]},
   {"id":"phoenix_rebirth","name":"凤凰涅槃","short_name":"凤","desc":"死亡时以35%最大生命复活，并获得吸收50%最大生命伤害的护盾(每局1次)","rarity":"legendary","param":3.0,"hud_color":[255,150,60],"tags":["defense","heal","support"],"effects":[{"trigger":"on_death","type":"death_save","hp_ratio":0.35,"reduce":0.50,"uses":1}]},
 
   {"id":"soul_chain","name":"灵魂锁链","short_name":"链","desc":"召唤物攻击力+25%","rarity":"common","param":0.25,"hud_color":[120,200,160],"tags":["summon","support"]},
