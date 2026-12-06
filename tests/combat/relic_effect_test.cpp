@@ -124,6 +124,32 @@ TEST(RelicEffect, Batch3bElementData) {
     EXPECT_EQ(az->desc.find("秒杀"), std::string::npos);
 }
 
+TEST(RelicEffect, Batch4SummonAndHalfFixedData) {
+    ASSERT_TRUE(load_relic_defs("resources/relics.json"));
+    struct Expect { const char* id; const char* stat; RelicTrigger trigger;
+                    RelicEffectType type; };
+    const Expect table[] = {
+        {"necromancer_tome", "summon_attack_pct", RelicTrigger::PASSIVE, RelicEffectType::MODIFY_STAT},
+        {"soul_chain",       "summon_attack_pct", RelicTrigger::PASSIVE, RelicEffectType::MODIFY_STAT},
+        {"swarm_queen",      "summon_count",      RelicTrigger::PASSIVE, RelicEffectType::MODIFY_STAT},
+        {"spirit_army",      "summon_count",      RelicTrigger::PASSIVE, RelicEffectType::MODIFY_STAT},
+        {"dragon_heart",     "physical_defense",  RelicTrigger::PASSIVE, RelicEffectType::MODIFY_STAT},
+        {"blood_pool",       "",                  RelicTrigger::ON_KILL, RelicEffectType::HEAL_IF_BLEED},
+        {"frozen_heart",     "frostbite",         RelicTrigger::ON_HIT,  RelicEffectType::ADD_BUFF},
+    };
+    for (const auto& e : table) {
+        const RelicDef* def = get_relic_def(e.id);
+        ASSERT_NE(def, nullptr) << e.id;
+        bool found = false;
+        for (const auto& eff : def->effects) {
+            if (eff.trigger != e.trigger || eff.type != e.type) continue;
+            if (e.stat[0] && eff.stat != e.stat && eff.buff_id != e.stat) continue;
+            found = true;
+        }
+        EXPECT_TRUE(found) << e.id << " 缺少预期执行路径";
+    }
+}
+
 // main.cpp 中的字体全局在测试中桩化 (与 floor_lifecycle_test.cpp 一致)
 Font g_font = {0};
 Font g_font_small = {0};

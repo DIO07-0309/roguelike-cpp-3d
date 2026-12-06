@@ -79,8 +79,7 @@ static std::string _altar_heal(Player* player) {
     int amount = std::max(1, eff_max * 3 / 10);
     // B12: sage_leaf — 祭坛治疗 +10
     if (player_has_relic(player, "sage_leaf")) amount += 10;
-    // D8: healing_herb — 所有治疗 +15%
-    if (player_has_relic(player, "healing_herb")) amount = (int)(amount * 1.15f);
+    // P2: healing_herb 已统一在 heal_player 出口, 此处不再重复加成.
     heal_player(player, amount);  // B11: 使用 effective max clamp
     return "祭坛赐福：你的伤势恢复了。";
 }
@@ -281,8 +280,7 @@ static std::string _exec_fountain(Player* player) {
     if (missing < 0) missing = 0;
     // B12: sage_leaf — 泉水治疗 +10
     if (player_has_relic(player, "sage_leaf")) missing += 10;
-    // D8: healing_herb — 所有治疗 +15%
-    if (player_has_relic(player, "healing_herb")) missing = (int)(missing * 1.15f);
+    // P2: healing_herb 已统一在 heal_player 出口, 此处不再重复加成.
     if (missing > 0) heal_player(player, missing);  // B11: 使用 effective max clamp
     _cleanse_debuffs(player);
     return "泉水治愈并净化了你的身体。";

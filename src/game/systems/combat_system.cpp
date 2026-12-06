@@ -447,9 +447,9 @@ int get_effective_attack(const Player* p) {
         const RelicDef* def = get_relic_def("war_drum");
         relic_sum += (def ? def->param : 0.15f);  // M0.1A: JSON 为 Single Source of Truth
     }
-    if (player_has_relic(p, "hunter_gloves")) relic_sum += 0.08f;
-    if (player_has_relic(p, "ancient_crown")) relic_sum += 0.06f;
-    if (player_has_relic(p, "dragon_heart"))  relic_sum += 0.10f;
+    if (player_has_relic(p, "hunter_gloves")) relic_sum += 0.10f;  // P2b4: 文案 +10%
+    if (player_has_relic(p, "ancient_crown")) relic_sum += 0.08f;  // P2b4: 文案 +8%
+    if (player_has_relic(p, "dragon_heart"))  relic_sum += 0.15f;  // P2b4: 文案 +15%
     if (player_has_relic(p, "infinity_orb"))  relic_sum += 0.12f;
     if (player_has_relic(p, "blood_chalice")) {
         const RelicDef* def = get_relic_def("blood_chalice");
@@ -511,6 +511,8 @@ int get_effective_max_hp(const Player* p) {
 // B11: 玩家侧治疗 helper — 按 effective max_hp clamp, 防止 blood_charm 时被 base max_hp 截断
 void heal_player(Player* p, int amount) {
     if (!p || amount <= 0) return;
+    // P2 批次4: healing_herb 统一作用于所有治疗出口 (原只对祭坛/泉水生效).
+    if (player_has_relic(p, "healing_herb")) amount = (int)(amount * 1.15f);
     p->combat.current_hp += amount;
     int cap = get_effective_max_hp(p);
     if (p->combat.current_hp > cap) p->combat.current_hp = cap;
@@ -622,6 +624,7 @@ static void _parse_relic_effect_enum(const std::string& key, const char*& p,
         else if (v == "freeze_execute") eff.type = RelicEffectType::FREEZE_EXECUTE;  // P3b
         else if (v == "hp_cost_add_dot") eff.type = RelicEffectType::HP_COST_ADD_DOT;  // P3b
         else if (v == "bleed_spread") eff.type = RelicEffectType::BLEED_SPREAD;  // P3b
+        else if (v == "heal_if_bleed") eff.type = RelicEffectType::HEAL_IF_BLEED;  // P2b4
     } else if (key == "target") {
         std::string v = _read_string(p);
         if (v == "self") eff.target = RelicTarget::SELF;

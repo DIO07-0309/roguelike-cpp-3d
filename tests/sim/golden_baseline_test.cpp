@@ -107,14 +107,19 @@ const nlohmann::json* run_at(const nlohmann::json& report, size_t i) {
 //   技能威力/冷却返还、DOT 与元素加成等, sim 不加门控 (用户要求 sim 代表真实游戏),
 //   故固定 seed run0 再次漂移: floor 8→11, kills 35→52, damage 1881→4426。
 //   run1-3 逐字节不变 (未获得受影响圣物)。确定性 GOLDEN-002/003 均 PASS。
+// ═ P2 批次 4 基线更新 (2026-12-07) ═
+//   召唤圣物改为影响 SummonSpiritSkill 的数量/攻击 (modifiers 路径), healing_herb
+//   统一到 heal_player 出口, hunter_gloves/ancient_crown/dragon_heart 攻击数值
+//   对齐文案 (+10%/+8%/+15%), dragon_heart 补防御+8, blood_pool 补击杀回血。
+//   run1 kills 55→54 / dmg 3456→3296, run3 dmg 5836→6136; run0/run2 不变。
 TEST(GoldenBaseline, FixedSeedOutcomeIsMatchesBaseline) {
     const nlohmann::json r = run_sim_report(4, 4242u);
     ASSERT_TRUE(r.contains("runs")) << "report 缺少 runs 字段";
     ASSERT_GE(r["runs"].size(), 4u) << "sim 未产出 4 局";
 
     const int    base_floor[] = {11, 12, 3, 15};
-    const int    base_kills[] = {52, 55, 10, 76};
-    const long   base_dmg[]   = {4426, 3456, 78, 5836};
+    const int    base_kills[] = {52, 54, 10, 76};
+    const long   base_dmg[]   = {4426, 3296, 78, 6136};
     const char*  base_weapon[] = {"crossbow_legendary", "spear_common",
                                   "dagger_common", "sword_common"};
 

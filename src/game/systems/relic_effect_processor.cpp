@@ -71,6 +71,12 @@ void RelicEffectProcessor::_apply_on_kill(
         player->combat.heal(heal);
     } else if (eff.type == RelicEffectType::ADD_BUFF) {
         apply_buff(player, eff.buff_id, eff.value2);
+    } else if (eff.type == RelicEffectType::HEAL_IF_BLEED) {
+        // P2b4: 击杀流血目标回复最大生命比例 (blood_pool).
+        bool bleeding = false;
+        for (const auto& b : monster->active_buffs)
+            if (b.id == "bleed") { bleeding = true; break; }
+        if (bleeding) player->combat.heal((int)(player->combat.max_hp * eff.value));
     } else if (eff.type == RelicEffectType::BLEED_SPREAD) {
         // P3b: 击杀流血目标后把流血传给另一个存活敌人 (仅 1 个, 克制).
         for (auto* other : all_monsters) {

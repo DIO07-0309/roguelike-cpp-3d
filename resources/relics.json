@@ -23,7 +23,7 @@
   {"id":"vampire_fang","name":"吸血獠牙","short_name":"獠","desc":"击杀怪物回复8%最大生命","rarity":"rare","param":0.08,"hud_color":[200,30,100]},
   {"id":"thunder_core","name":"雷霆核心","short_name":"雷","desc":"击杀怪物时30%概率连锁闪电(ATK×1.5AOE)","rarity":"rare","param":0.30,"param2":150,"hud_color":[255,255,80]},
   {"id":"magic_quill","name":"魔力羽毛笔","short_name":"笔","desc":"技能冷却-10%","rarity":"rare","param":0.10,"hud_color":[180,140,255],"effects":[{"trigger":"passive","type":"modify_stat","stat":"cooldown_reduction","value":0.10}]},
-  {"id":"emerald_heart","name":"翡翠之心","short_name":"翠","desc":"每5秒自动回复3HP","rarity":"rare","param":5.0,"param2":3,"hud_color":[80,220,120],"effects":[{"trigger":"on_floor_enter","type":"add_buff","buff_id":"regen","value2":3}]},
+  {"id":"emerald_heart","name":"翡翠之心","short_name":"翠","desc":"进入新楼层时获得3层再生，持续恢复生命","rarity":"rare","param":5.0,"param2":3,"hud_color":[80,220,120],"effects":[{"trigger":"on_floor_enter","type":"add_buff","buff_id":"regen","value2":3}]},
 
   {"id":"phoenix_feather","name":"凤凰羽毛","short_name":"凤","desc":"死亡时保留1点生命并恢复20%最大生命，获得吸收30%最大生命伤害的护盾(每局1次)","rarity":"epic","param":0.20,"hud_color":[255,120,40],"effects":[{"trigger":"on_death","type":"death_save","hp_ratio":0,"reduce":0.30,"uses":1}]},
   {"id":"time_fragment","name":"时之碎片","short_name":"时","desc":"击杀怪物时5%概率刷新所有技能冷却","rarity":"epic","param":0.05,"hud_color":[180,200,255]},
@@ -32,10 +32,10 @@
   {"id":"chaos_dice","name":"混沌骰子","short_name":"混","desc":"施放技能时20%概率返还30%冷却","rarity":"epic","param":0.30,"hud_color":[255,100,200],"effects":[{"trigger":"on_skill_cast","type":"cooldown_refund","chance":0.20,"value":0.30}]},
 
   {"id":"infinity_orb","name":"无限之球","short_name":"∞","desc":"攻击+12% 移速+10% 最大生命+25，主动技能伤害+10%","rarity":"legendary","param":1,"hud_color":[255,220,40],"effects":[{"trigger":"passive","type":"modify_stat","stat":"skill_power","value":0.10}]},
-  {"id":"dragon_heart","name":"龙之心","short_name":"龙","desc":"攻击+15% 生命+30 防御+8 移速+8%","rarity":"legendary","param":0.15,"param2":30,"hud_color":[255,100,20],"tags":["melee","fire"]},
+  {"id":"dragon_heart","name":"龙之心","short_name":"龙","desc":"攻击+15% 生命+30 防御+8 移速+8%","rarity":"legendary","param":0.15,"param2":30,"hud_color":[220,120,40],"tags":["melee","fire"],"effects":[{"trigger":"passive","type":"modify_stat","stat":"physical_defense","value":8}]},
   {"id":"god_hand","name":"神之手","short_name":"神","desc":"首次致死伤害保留1点生命，并获得吸收40%最大生命伤害的护盾(每局1次)","rarity":"legendary","param":1.0,"hud_color":[255,240,200],"tags":["defense","support"],"effects":[{"trigger":"on_death","type":"death_save","hp_ratio":0,"reduce":0.40,"uses":1}]},
 
-  {"id":"frozen_heart","name":"冰霜之心","short_name":"霜","desc":"攻击时25%概率附带冻伤","rarity":"rare","param":0.25,"hud_color":[120,200,240],"tags":["ice","magic"],"effects":[{"trigger":"on_hit","type":"add_buff","chance":0.25,"buff_id":"slow","value2":1}]},
+  {"id":"frozen_heart","name":"冰霜之心","short_name":"霜","desc":"攻击时25%概率附带冻伤","rarity":"rare","param":0.25,"hud_color":[150,230,255],"tags":["ice","magic"],"effects":[{"trigger":"on_hit","type":"add_buff","buff_id":"frostbite","value2":1,"chance":0.25}]},
   {"id":"glacier_shard","name":"冰川碎片","short_name":"冰","desc":"冰系技能伤害+12%","rarity":"rare","param":0.12,"hud_color":[180,230,255],"tags":["ice","aoe"],"effects":[{"trigger":"passive","type":"modify_stat","stat":"ice_damage_pct","value":0.12}]},
   {"id":"winter_crown","name":"寒冬王冠","short_name":"冬","desc":"冰系攻击命中时15%概率冻结目标","rarity":"epic","param":0.15,"hud_color":[120,200,255],"tags":["ice","dot"],"effects":[{"trigger":"on_hit","type":"add_buff","buff_id":"freeze","value2":1,"chance":0.15}]},
   {"id":"absolute_zero","name":"绝对零度","short_name":"绝","desc":"冰系攻击对冻结的非Boss目标有8%概率直接击杀","rarity":"legendary","param":0.08,"hud_color":[220,250,255],"tags":["ice","heavy"],"effects":[{"trigger":"on_hit","type":"freeze_execute","chance":0.08}]},
@@ -46,7 +46,7 @@
   {"id":"divine_storm","name":"天罚风暴","short_name":"罚","desc":"攻击时30%概率使目标感电2层","rarity":"legendary","param":0.30,"hud_color":[220,230,255],"tags":["lightning","aoe","projectile"],"effects":[{"trigger":"on_hit","type":"add_buff","buff_id":"electrified","value2":2,"chance":0.30}]},
 
   {"id":"crimson_blade","name":"猩红之刃","short_name":"猩","desc":"流血伤害+25%","rarity":"rare","param":0.25,"hud_color":[220,60,60],"tags":["bleed","melee"],"effects":[{"trigger":"passive","type":"modify_stat","stat":"bleed_damage_pct","value":0.25}]},
-  {"id":"blood_pool","name":"血池","short_name":"池","desc":"击杀流血目标→恢复10%最大HP","rarity":"epic","param":0.10,"hud_color":[180,20,40],"tags":["bleed","heal"]},
+  {"id":"blood_pool","name":"血池","short_name":"池","desc":"击杀流血目标恢复10%最大生命","rarity":"rare","param":0.10,"hud_color":[190,40,50],"tags":["bleed","heal"],"effects":[{"trigger":"on_kill","type":"heal_if_bleed","value":0.10}]},
   {"id":"sacrificial_dagger","name":"血祭匕首","short_name":"祭","desc":"攻击消耗2%当前生命，额外施加1层流血","rarity":"rare","param":0.02,"hud_color":[200,70,90],"tags":["bleed","combo"],"effects":[{"trigger":"on_hit","type":"hp_cost_add_dot","value":0.02,"buff_id":"bleed","value2":1,"chance":1.0}]},
   {"id":"hemoplague","name":"血疫","short_name":"疫","desc":"击杀流血目标时30%概率传给另一个敌人1层流血","rarity":"epic","param":0.30,"hud_color":[180,40,60],"tags":["bleed","aoe","dot"],"effects":[{"trigger":"on_kill","type":"bleed_spread","value2":1,"chance":0.30}]},
 
@@ -59,10 +59,10 @@
   {"id":"iron_determination","name":"钢铁意志","short_name":"钢","desc":"防御+10","rarity":"rare","param":10.0,"hud_color":[180,190,210],"tags":["defense","heavy"],"effects":[{"trigger":"passive","type":"modify_stat","stat":"physical_defense","value":10}]},
   {"id":"phoenix_rebirth","name":"凤凰涅槃","short_name":"凤","desc":"死亡时以35%最大生命复活，并获得吸收50%最大生命伤害的护盾(每局1次)","rarity":"legendary","param":3.0,"hud_color":[255,150,60],"tags":["defense","heal","support"],"effects":[{"trigger":"on_death","type":"death_save","hp_ratio":0.35,"reduce":0.50,"uses":1}]},
 
-  {"id":"soul_chain","name":"灵魂锁链","short_name":"链","desc":"召唤物攻击力+25%","rarity":"common","param":0.25,"hud_color":[120,200,160],"tags":["summon","support"]},
-  {"id":"necromancer_tome","name":"亡灵之书","short_name":"书","desc":"击杀敌人→15%概率将其复活为友方","rarity":"epic","param":0.15,"hud_color":[100,180,140],"tags":["summon","aoe"]},
-  {"id":"swarm_queen","name":"虫群女王","short_name":"群","desc":"召唤物数量+2 召唤物死亡时释放毒雾","rarity":"epic","param":2.0,"hud_color":[80,220,120],"tags":["summon","poison"]},
-  {"id":"spirit_army","name":"亡灵大军","short_name":"军","desc":"进入新楼层→自动召唤3只亡灵","rarity":"legendary","param":3.0,"hud_color":[60,200,100],"tags":["summon","support","aoe"]},
+  {"id":"soul_chain","name":"灵魂锁链","short_name":"链","desc":"召唤物攻击力+15%","rarity":"rare","param":0.15,"hud_color":[160,140,240],"tags":["summon","support"],"effects":[{"trigger":"passive","type":"modify_stat","stat":"summon_attack_pct","value":0.15}]},
+  {"id":"necromancer_tome","name":"亡灵之书","short_name":"灵","desc":"召唤英灵攻击力+20%","rarity":"legendary","param":0.20,"hud_color":[140,100,220],"tags":["summon","aoe"],"effects":[{"trigger":"passive","type":"modify_stat","stat":"summon_attack_pct","value":0.20}]},
+  {"id":"swarm_queen","name":"虫群女王","short_name":"群","desc":"召唤英灵数量+1，攻击力+10%","rarity":"epic","param":2.0,"hud_color":[190,120,220],"tags":["summon","poison"],"effects":[{"trigger":"passive","type":"modify_stat","stat":"summon_count","value":1},{"trigger":"passive","type":"modify_stat","stat":"summon_attack_pct","value":0.10}]},
+  {"id":"spirit_army","name":"亡灵大军","short_name":"军","desc":"召唤英灵数量+2","rarity":"legendary","param":3.0,"hud_color":[180,160,255],"tags":["summon","support","aoe"],"effects":[{"trigger":"passive","type":"modify_stat","stat":"summon_count","value":2}]},
 
   {"id":"ignition_ring","name":"引燃之戒","short_name":"燃","desc":"攻击时20%概率施加1层灼烧","rarity":"rare","param":0.20,"hud_color":[255,140,60],"tags":["fire","dot"],"effects":[{"trigger":"on_hit","type":"add_buff","buff_id":"burn","value2":1,"chance":0.20}]},
   {"id":"inferno_core","name":"炼狱核心","short_name":"狱","desc":"火系击杀时30%概率对附近敌人造成50%攻击力的火焰伤害","rarity":"legendary","param":0.30,"hud_color":[255,90,30],"tags":["fire","aoe"],"effects":[{"trigger":"on_kill","type":"deal_aoe_damage","value":0.50,"chance":0.30}]},

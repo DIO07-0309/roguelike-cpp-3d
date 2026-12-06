@@ -29,6 +29,7 @@ enum class RelicEffectType {
     FREEZE_EXECUTE,   // P3b: 冻结目标处决
     HP_COST_ADD_DOT,  // P3b: 自损生命换 DOT
     BLEED_SPREAD,     // P3b: 流血传染
+    HEAL_IF_BLEED,    // P2b4: 击杀流血目标回血
 };
 
 enum class RelicTarget {

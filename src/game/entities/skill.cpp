@@ -752,6 +752,14 @@ std::string SummonSpiritSkill::execute(Player* caster,std::vector<Monster*>& tar
     int count=_spirit_count;if(evolution_level>=2)count=2;if(evolution_level>=3)count=3;if(is_heavy)count++;
     float pcx=caster->entity.rect.x+caster->entity.rect.width/2;float pcy=caster->entity.rect.y+caster->entity.rect.height/2;
     int hp=_spirit_hp,atk=_spirit_atk;if(evolution_level>=1){hp=(int)(hp*1.5f);atk=(int)(atk*1.3f);}
+    // P2 批次4: 召唤类圣物经由 modifiers 影响数量/攻击/生命 (不新增召唤事件钩子).
+    auto mod=[&](const char* key)->float {
+        auto it=caster->combat.modifiers.find(key);
+        return it==caster->combat.modifiers.end()?0.0f:it->second;
+    };
+    count+=(int)mod("summon_count");
+    atk=(int)(atk*(1.0f+mod("summon_attack_pct")));
+    hp=(int)(hp*(1.0f+mod("summon_hp_pct")));
     int spawned=0;
     for(int i=0;i<count;i++){
         float sx=pcx+(float)((int)rng()%80-40);float sy=pcy+(float)((int)rng()%80-40);
