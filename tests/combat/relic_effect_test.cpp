@@ -21,6 +21,27 @@
 #include <string>
 #include <vector>
 
+TEST(RelicEffect, DeathSaveDataIsHonestAndParsed) {
+    ASSERT_TRUE(load_relic_defs("resources/relics.json"));
+    const char* ids[] = {"phoenix_rebirth", "god_hand",
+                         "phoenix_feather", "unyielding"};
+    for (const char* id : ids) {
+        const RelicDef* def = get_relic_def(id);
+        ASSERT_NE(def, nullptr) << id;
+        bool has_save = false;
+        for (const auto& eff : def->effects) {
+            if (eff.trigger == RelicTrigger::ON_DEATH &&
+                eff.type == RelicEffectType::DEATH_SAVE) {
+                has_save = true;
+                EXPECT_GT(eff.uses, 0) << id << " 无使用次数";
+            }
+        }
+        EXPECT_TRUE(has_save) << id << " 缺少 death_save 执行路径";
+        EXPECT_EQ(def->desc.find("满血"), std::string::npos) << id << " 文案仍过度承诺";
+        EXPECT_EQ(def->desc.find("3秒无敌"), std::string::npos) << id << " 文案仍过度承诺";
+    }
+}
+
 // main.cpp 中的字体全局在测试中桩化 (与 floor_lifecycle_test.cpp 一致)
 Font g_font = {0};
 Font g_font_small = {0};

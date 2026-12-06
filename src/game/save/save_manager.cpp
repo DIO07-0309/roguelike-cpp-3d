@@ -407,7 +407,7 @@ static void _write_buffs(FILE* f, const std::vector<BuffInstance>& buffs) {
 static void _write_special_and_relics(FILE* f, uint32_t dungeon_seed,
                                       const std::vector<bool>& special_triggered,
                                       const std::vector<bool>& special_discovered,
-                                      const std::vector<RelicInstance>& relics) {
+                                      const std::vector<RelicInstance>& relics, int death_save_uses) {
     fprintf(f, "seed:%u\n", dungeon_seed);
     fprintf(f, "spr:%s\n", _encode_spr(special_triggered).c_str());
     fprintf(f, "spd:%s\n", _encode_spr(special_discovered).c_str());
@@ -416,6 +416,7 @@ static void _write_special_and_relics(FILE* f, uint32_t dungeon_seed,
         if (r.scope == PersistenceScope::RUN)
             fprintf(f, "%s,%d;", r.id.c_str(), static_cast<int>(r.scope));
     fprintf(f, "\n");
+    fprintf(f, "dsu:%d\n", death_save_uses);  // P2: 保命剩余次数
 }
 
 // G1 Step7: 普攻进化 + 规则计数 (rul:key=val;...) + G2.4: 任务状态 (qst:id=state;...)
@@ -519,7 +520,7 @@ bool SaveManager::save_game(int slot_id, Player* player, int floor, int max_f,
     _write_equipment(f, inv);
     _write_buffs(f, player->active_buffs);
     _write_special_and_relics(f, dungeon_seed, special_triggered,
-                              special_discovered, player->relics);
+                              special_discovered, player->relics, player->death_save_uses);
     _write_rules_and_quests(f, player, rule_counters, quest_states);
     _write_element_and_mirror(f, player, mirror_prior_alpha, mirror_prior_beta);
 
@@ -578,6 +579,7 @@ static void _fill_save_meta(const SaveTokens& tk, SaveData* d, int floor, int ma
 static std::unique_ptr<Player> _build_player_full(const SaveTokens& tk) {
     auto p = _build_player_from(tk);
     _parse_relics(tk, p.get());
+    p->death_save_uses = tk.getV("dsu", -1);  // P2: 旧档缺省 -1 = 按持有圣物初始化
     _parse_skill_list(tk, "act", p.get());   // 主动 (G3.2: SkillFactory)
     _parse_skill_list(tk, "pas", p.get());   // 被动 (G3.2: SkillFactory)
     p->attack_evo.level = tk.getV("atl", 1); // G1 Step7 (须早于 apply_all_passives)

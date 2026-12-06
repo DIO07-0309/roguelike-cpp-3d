@@ -44,6 +44,8 @@ public:
     CombatStats combat;
     std::vector<BuffInstance> active_buffs;   // 当前施加的 buff
     std::vector<RelicInstance> relics;        // B11: 局内圣物 (跨楼层持续)
+    // P2: 保命圣物剩余次数 (-1=尚未按持有圣物初始化; 存档持久化, 读档不重置)
+    int death_save_uses = -1;
     Inventory inventory;
     SkillManager skills;
     AttackType attack_type = AttackType::PHYSICAL;

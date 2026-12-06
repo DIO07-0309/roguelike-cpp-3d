@@ -102,6 +102,10 @@ public:
     float room_msg_timer = 0.0f;
     void  show_message(const char* text, float duration = 2.5f);
 
+    // P2: 圣物触发统一反馈 — severity 0=常规 1=高光 2=持续
+    void  spawn_relic_trigger(float wx, float wy, const char* text,
+                              Color accent, int severity);
+
     // ── G5.8.2: Build Theme ──
     void  set_build_theme(BuildType bt);
     const BuildTheme& get_theme() const { return _theme; }

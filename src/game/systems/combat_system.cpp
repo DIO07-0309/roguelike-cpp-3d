@@ -76,6 +76,14 @@ static int _read_int(const char*& p) {
     return v;
 }
 
+// P2: JSON 布尔 (true/false) — 未知值按 false, 指针需前进以免解析卡死
+static bool _read_bool(const char*& p) {
+    p = _skip_ws(p);
+    if (strncmp(p, "true", 4) == 0) { p += 4; return true; }
+    if (strncmp(p, "false", 5) == 0) { p += 5; return false; }
+    return _read_int(p) != 0;
+}
+
 // G53: 跳过单个未知 JSON 值 (字符串/数组/对象/裸标量)
 static void _skip_unknown_buff_value(const char*& p) {
     p = _skip_ws(p);
@@ -574,6 +582,8 @@ static void _parse_relic_effect_enum(const std::string& key, const char*& p,
         else if (v == "pre_damage") eff.trigger = RelicTrigger::PRE_DAMAGE;
         else if (v == "on_hurt") eff.trigger = RelicTrigger::ON_HURT;
         else if (v == "on_floor_enter") eff.trigger = RelicTrigger::ON_FLOOR_ENTER;
+        else if (v == "on_skill_cast") eff.trigger = RelicTrigger::ON_SKILL_CAST;  // P2
+        else if (v == "on_death")      eff.trigger = RelicTrigger::ON_DEATH;       // P2
     } else if (key == "type") {
         std::string v = _read_string(p);
         if (v == "modify_stat") eff.type = RelicEffectType::MODIFY_STAT;
@@ -581,6 +591,7 @@ static void _parse_relic_effect_enum(const std::string& key, const char*& p,
         else if (v == "heal") eff.type = RelicEffectType::HEAL;
         else if (v == "deal_aoe_damage") eff.type = RelicEffectType::DEAL_AOE_DAMAGE;
         else if (v == "damage_reduction") eff.type = RelicEffectType::DAMAGE_REDUCTION;
+        else if (v == "death_save") eff.type = RelicEffectType::DEATH_SAVE;  // P2
     } else if (key == "target") {
         std::string v = _read_string(p);
         if (v == "self") eff.target = RelicTarget::SELF;
@@ -616,6 +627,10 @@ static void _parse_relic_effect_obj(const char*& p, RelicDef& out) {
         } else if (ek == "value2")   { eff.value2 = _read_int(p);
         } else if (ek == "buff_id")  { eff.buff_id = _read_string(p);
         } else if (ek == "chance")   { eff.chance = _read_float(p);
+        } else if (ek == "hp_ratio") { eff.hp_ratio = _read_float(p);  // P2
+        } else if (ek == "reduce")   { eff.reduce = _read_float(p);    // P2
+        } else if (ek == "uses")     { eff.uses = _read_int(p);        // P2
+        } else if (ek == "per_floor"){ eff.per_floor = _read_bool(p);  // P2
         } else {
             _skip_unknown_json_value(p);
         }

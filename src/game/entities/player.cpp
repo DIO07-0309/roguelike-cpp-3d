@@ -399,6 +399,8 @@ void Player::add_relic(const std::string& id, PersistenceScope scope) {
     for (const auto& r : relics)
         if (r.id == id) return;
     relics.push_back({id, scope});
+    // P2: 新增圣物可能改变 death_save 上限, 重置为 -1 让下次致死时重新按持有圣物计算.
+    death_save_uses = -1;
     RelicEffectProcessor::apply_passive_for_relic(this, id);
     // 表现层通知: hook 为空时 no-op (sim/tests 零副作用), 不触碰玩法状态/RNG/存档
     fire_relic_vfx_hook(id,

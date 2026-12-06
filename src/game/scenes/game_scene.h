@@ -266,6 +266,7 @@ public:
     void _tick_time_stop(float dt);
     void _tick_tw_speed_boost(float dt);
     bool _handle_player_death(float dt);
+    bool _try_relic_death_save();  // P2: 保命圣物致死拦截 (成功返回 true 表示本帧不死)
 
     // G30-K: _process 子步骤 (头部守卫/时间/sim 注入/构筑, 纯结构搬运, 执行顺序零改动)
     // 三个 bool 子步骤返回 true = 已强制结算或门控拦截, 调度骨架据此短路 (等价原 return)

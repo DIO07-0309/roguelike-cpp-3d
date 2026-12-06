@@ -62,6 +62,21 @@ void PresentationSystemDirector::trigger_freeze(float duration) {
     freeze_timer = duration + _theme.camera.freeze_bonus;
 }
 
+// P2: 圣物触发统一反馈 — 字幕 + 震屏 (+ 高光顿帧/闪屏), 特写在批次 5 补.
+void PresentationSystemDirector::spawn_relic_trigger(
+    float wx, float wy, const char* text, Color accent, int severity) {
+    if (!text) return;
+    const bool highlight = (severity == 1);
+    spawn_label(wx, wy - 20.0f, text, accent, highlight ? 1.4f : 0.9f);
+    show_message(text, highlight ? 2.4f : 1.4f);
+    const float base = highlight ? 10.0f : (severity == 2 ? 3.0f : 2.0f);
+    trigger_shake(base * _theme.camera.shake_scale);
+    if (highlight) {
+        trigger_freeze(0.10f);
+        trigger_hit_flash(0.18f);
+    }
+}
+
 void PresentationSystemDirector::trigger_hit_flash(float duration) {
     hit_flash_timer = duration;
 }

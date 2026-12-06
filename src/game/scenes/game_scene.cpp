@@ -11,6 +11,7 @@
 #include "skill.h"
 #include "combat_system.h"
 #include "combat_feel.h"   // G10.4-B Fix2: DMG_FLOAT_SCALE_CRIT
+#include "systems/relic_effect.h"  // P2: 保命圣物效果
 #include "dungeon_generator.h"
 #include "world/biome.h"   // M4f: get_biome_for_floor
 #include "scene_tree.h"
@@ -399,9 +400,24 @@ std::pair<float, float> GameScene::shake_offset(float intensity, float timer) {
     return {ox, oy};
 }
 
+// P2: per_floor 保命次数在进层时补满.
+void _reset_per_floor_death_saves(Player& player) {
+    if (player.death_save_uses < 0) return;
+    int per_floor_uses = 0;
+    for (const auto& inst : player.relics) {
+        const RelicDef* def = get_relic_def(inst.id);
+        if (!def) continue;
+        for (const auto& eff : def->effects)
+            if (eff.per_floor && eff.type == RelicEffectType::DEATH_SAVE)
+                per_floor_uses = std::max(per_floor_uses, eff.uses);
+    }
+    if (per_floor_uses > 0) player.death_save_uses = per_floor_uses;
+}
+
 void GameScene::enter_floor(int floor, uint32_t seed) {
     current_floor = floor;
     player->current_floor = floor;
+    _reset_per_floor_death_saves(*player);  // P2: per_floor 保命次数补满
     game_time = 0;
     // G27: game_time 归零须同步复位步进节流基准, 否则 sim 玩家在后续层无法移动
     _player_ctrl.reset_floor_state();
@@ -1141,8 +1157,70 @@ void GameScene::_tick_tw_speed_boost(float dt) {
     if (_tw_speed_boost > 0) _tw_speed_boost -= dt;
 }
 
+namespace {
+// P2: 稀有度排序 — 多件保命同时只触发最高稀有度那一件.
+int _relic_rarity_rank(const std::string& r) {
+    if (r == "legendary") return 3;
+    if (r == "epic") return 2;
+    if (r == "rare") return 1;
+    return 0;
+}
+
+// P2: 取持有圣物中 death_save 的最大次数 (多件不叠加, 只取最高).
+int _death_save_max_uses(const Player& player) {
+    int best = 0;
+    for (const auto& inst : player.relics) {
+        const RelicDef* def = get_relic_def(inst.id);
+        if (!def) continue;
+        for (const auto& eff : def->effects)
+            if (eff.trigger == RelicTrigger::ON_DEATH &&
+                eff.type == RelicEffectType::DEATH_SAVE)
+                best = std::max(best, eff.uses);
+    }
+    return best;
+}
+
+// P2: 按稀有度挑一件 death_save (稀有度高的优先, 同时只触发一件).
+const RelicEffectDef* _best_death_save(const Player& player) {
+    const RelicEffectDef* best = nullptr;
+    int best_rarity = -1;
+    for (const auto& inst : player.relics) {
+        const RelicDef* def = get_relic_def(inst.id);
+        if (!def) continue;
+        for (const auto& eff : def->effects) {
+            if (eff.trigger != RelicTrigger::ON_DEATH ||
+                eff.type != RelicEffectType::DEATH_SAVE) continue;
+            const int rank = _relic_rarity_rank(def->rarity);
+            if (rank > best_rarity) { best_rarity = rank; best = &eff; }
+        }
+    }
+    return best;
+}
+}  // namespace
+
+bool GameScene::_try_relic_death_save() {
+    if (!player) return false;
+    if (player->death_save_uses < 0)
+        player->death_save_uses = _death_save_max_uses(*player);
+    if (player->death_save_uses <= 0) return false;
+    const RelicEffectDef* eff = _best_death_save(*player);
+    if (!eff) return false;
+    player->death_save_uses--;
+    CombatStats& cs = player->combat;
+    cs.is_alive = true;
+    cs.current_hp = (eff->hp_ratio > 0.0f)
+        ? std::max(1, (int)(cs.max_hp * eff->hp_ratio)) : 1;
+    if (eff->reduce > 0.0f) cs.shield_hp += cs.max_hp * eff->reduce;
+    _presentation.spawn_relic_trigger(player->entity.rect.x + player->entity.rect.width / 2,
+        player->entity.rect.y + player->entity.rect.height / 2,
+        "保命触发!", Color{255, 190, 80, 255}, 1);
+    LOG_INFO("[RELIC] death_save 触发, 剩余 %d 次", player->death_save_uses);
+    return true;
+}
 bool GameScene::_handle_player_death(float dt) {
     if (!player->combat.is_alive) {
+        // P2: 保命圣物先拦截 (sim 与真实游戏同逻辑).
+        if (_try_relic_death_save()) return false;
         // G5.6: sim 模式短路死亡流程 — _collect_sim_stats 内部已处理重启/退出
         if (_sim_mode) {
             _collect_sim_stats();

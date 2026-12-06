@@ -20,6 +20,7 @@ enum class RelicEffectType {
     DAMAGE_REDUCTION,
     RESET_COOLDOWNS,
     SPAWN_PROJECTILE,
+    DEATH_SAVE,   // P2: 致死伤害拦截 (复活/保命)
 };
 
 enum class RelicTarget {
@@ -38,4 +39,11 @@ struct RelicEffectDef {
     int   value2 = 0;
     std::string buff_id;
     float chance = 1.0f;
+
+    // P2: death_save 专用参数. hp_ratio=0 表示保留 1HP; reduce=受伤减免比例;
+    // uses=每局次数(0 表示无限); per_floor=true 则每层重置.
+    float hp_ratio = 0.0f;
+    float reduce = 0.0f;
+    int   uses = 1;
+    bool  per_floor = false;
 };
