@@ -3,6 +3,7 @@
 #include <nlohmann/json.hpp>
 #include <fstream>
 #include <algorithm>
+#include <filesystem>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -51,9 +52,20 @@ void ModManager::_scan_dir(const std::string& mods_dir) {
     } while (FindNextFileA(h, &fd));
     FindClose(h);
 #else
-    // 约定: 3D 版当前仅 Windows 实机验证 (CLAUDE.md 版本策略), POSIX mod 扫描暂不实现.
-    // 按下述结构补 <dirent.h> opendir/readdir 即可, 不影响 Windows 二进制与 sim.
-    (void)mods_dir;
+    // POSIX: std::filesystem (C++17) 扫描, 过滤规则与 Windows 分支一致.
+    std::error_code ec;
+    if (!std::filesystem::is_directory(mods_dir, ec)) return;
+    for (const auto& ent : std::filesystem::directory_iterator(mods_dir, ec)) {
+        if (ec) break;
+        if (!ent.is_directory()) continue;
+        const std::string dir_name = ent.path().filename().string();
+        const std::string dir = mods_dir + "/" + dir_name;
+        std::ifstream f(dir + "/mod.json");
+        if (!f.is_open()) continue;
+        json j;
+        try { f >> j; } catch (...) { continue; }
+        _mods.push_back(_build_mod_info(dir_name.c_str(), dir, j));
+    }
 #endif
 }
 

@@ -100,6 +100,7 @@ add_roguelike_test(damage_type_test combat/damage_type_test.cpp)
 add_roguelike_test(projectile_test  combat/projectile_test.cpp)
 # P3-A: 纯函数/状态机盲区补测 (零 gameplay/RNG/sim 基线影响)
 add_roguelike_test(replay_test             core/replay_test.cpp)
+add_roguelike_test(mod_manager_test        core/mod_manager_test.cpp)  # P2: mod 目录扫描跨平台契约
 add_roguelike_test(pure_state_machines_test core/pure_state_machines_test.cpp)
 add_roguelike_test(hit_detection_test      systems/hit_detection_test.cpp)
 add_roguelike_test(combat_coordinator_test systems/combat_coordinator_test.cpp)
