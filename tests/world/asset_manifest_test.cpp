@@ -79,9 +79,6 @@ std::vector<Entry> collect(const nlohmann::json& m) {
         for (auto& [cat, entries] : m["assets"].items())
             for (auto& [k, v] : entries.items())
                 out.push_back({cat + "." + k, v.value("file", ""), cat});
-    if (m.contains("skeleton_parts"))   // A5: 骨骼分件 (非 16px tile, 豁免 D2 红线)
-        for (auto& [k, v] : m["skeleton_parts"].items())
-            out.push_back({"skeleton_part." + k, v.value("file", ""), "skeleton_parts"});
     return out;
 }
 
@@ -144,6 +141,16 @@ TEST(AssetManifest, ManagedNoOrphans) {
     ASSERT_FALSE(m.is_null());
     std::set<std::string> files;
     for (auto& e : collect(m)) files.insert(e.file);
+    // P2-clean: 骨骼分件由动画配置引用 (原 skeleton_parts 清单已删)
+    for (auto& p : std::filesystem::directory_iterator("resources/animations")) {
+        if (!p.is_regular_file() || p.path().extension() != ".json") continue;
+        std::ifstream in(p.path());
+        nlohmann::json j;
+        try { in >> j; } catch (...) { continue; }
+        if (!j.contains("parts") || !j["parts"].is_array()) continue;
+        for (auto& part : j["parts"])
+            if (part.contains("file")) files.insert(part.value("file", ""));
+    }
     for (auto& p : std::filesystem::directory_iterator("assets/sprites")) {
         if (!p.is_regular_file() || p.path().extension() != ".png") continue;
         std::string rel = "assets/sprites/" + p.path().filename().string();
@@ -178,14 +185,33 @@ TEST(AssetManifest, SpriteFramesMatchPngAndScaleRedLine) {
         EXPECT_EQ(w, fw) << k << ": PNG 宽 " << w << " != frame_w " << fw;
         EXPECT_EQ(h, fh) << k << ": PNG 高 " << h << " != frame_h " << fh;
     }
-    if (m.contains("skeleton_parts")) {   // A5: 分件尺寸一致性 (无 16px 红线)
-        for (auto& [k, v] : m["skeleton_parts"].items()) {
+}
+
+// ── P2-clean: 骨骼分件校验迁移到动画配置 (skeleton_parts 清单已删除) ──
+// animations/*_skeleton.json 的 parts[].file 是运行时真正加载的路径,
+// 校验它比重复登记一份清单更贴近真实消费方.
+TEST(AssetManifest, AnimationSkeletonPartFilesExist) {
+    const std::filesystem::path dir("resources/animations");
+    ASSERT_TRUE(std::filesystem::exists(dir)) << "动画目录缺失";
+    int checked = 0;
+    for (const auto& ent : std::filesystem::directory_iterator(dir)) {
+        if (!ent.is_regular_file()) continue;
+        const std::string name = ent.path().filename().string();
+        if (name.size() < 5 || name.substr(name.size() - 5) != ".json") continue;
+        std::ifstream in(ent.path());
+        if (!in.is_open()) continue;
+        nlohmann::json j;
+        try { in >> j; } catch (...) { continue; }
+        if (!j.contains("parts") || !j["parts"].is_array()) continue;
+        for (const auto& part : j["parts"]) {
+            const std::string file = part.value("file", "");
+            if (file.empty()) continue;
             int w = 0, h = 0;
-            ASSERT_TRUE(png_dims(v.value("file", ""), w, h)) << k << ": PNG 不可读";
-            EXPECT_EQ(w, v.value("w", 0)) << k << ": PNG 宽 != 声明 w";
-            EXPECT_EQ(h, v.value("h", 0)) << k << ": PNG 高 != 声明 h";
+            EXPECT_TRUE(png_dims(file, w, h)) << name << ": " << file;
+            checked++;
         }
     }
+    EXPECT_GT(checked, 100) << "骨骼分件校验覆盖过低, 疑似路径格式变化";
 }
 
 // ── ERROR-8: ID 查询 API (B1 新管线入口, 纯解析层) ───────────
