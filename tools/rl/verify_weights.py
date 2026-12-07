@@ -9,6 +9,7 @@
 容差说明: 累加顺序不同会产生float32 舍入级差异, 用 1e-4 相对容差。
 若C++ 侧改了权重布局 (行/列颠倒) 或漏了 ReLU, 差异会是数量级级别, 必被抓。
 """
+
 import os
 import subprocess
 import sys
@@ -28,19 +29,25 @@ TOL = 1e-4
 
 
 def make_inputs(n: int = 64) -> np.ndarray:
-    """造贴近真实的输入: 前 8 维是观测特征, 后 10 维是 mask (至少含 WAIT)"""
+    """造贴近真实的输入: 前 14 维是观测特征, 后 10 维是 mask (至少含 WAIT).
+
+    维度必须与 DqnPolicy::build_input / Observation::to_vector 一致:
+      0 hp 1 atk 2 enemy_count 3 dist 4 strongest 5 boss 6 buff 7 style
+      8 player_x 9 player_y 10 enemy_x 11 enemy_y 12 atk_cd 13 skill_ready
+    """
     rng = np.random.default_rng(4242)
-    out = np.zeros((n, 18), dtype=np.float32)
-    out[:, 0] = rng.uniform(0.0, 1.0, n)          # hp_ratio
-    out[:, 1] = rng.uniform(0.14, 0.30, n)       # attack/50
-    out[:, 2] = rng.uniform(0.0, 0.2, n)         # enemy_count/10
-    out[:, 3] = rng.uniform(0.0, 0.5, n)         # dist/20
-    out[:, 4] = rng.uniform(0.0, 1.0, n)         # strongest
-    out[:, 5] = rng.integers(0, 2, n)            # boss
-    out[:, 6] = rng.uniform(0.0, 0.2, n)         # buffs/10
-    out[:, 7] = rng.uniform(0.0, 1.0, n)         # style/4
-    out[:, 8:18] = (rng.random((n, 10)) < 0.5).astype(np.float32)
-    out[:, 17] = 1.0                             # WAIT恒合法
+    out = np.zeros((n, 24), dtype=np.float32)
+    out[:, 0] = rng.uniform(0.0, 1.0, n)  # hp_ratio
+    out[:, 1] = rng.uniform(0.14, 0.30, n)  # attack/50
+    out[:, 2] = rng.uniform(0.0, 0.2, n)  # enemy_count/10
+    out[:, 3] = rng.uniform(0.0, 0.5, n)  # dist/20
+    out[:, 4] = rng.uniform(0.0, 1.0, n)  # strongest
+    out[:, 5] = rng.integers(0, 2, n)  # boss
+    out[:, 6] = rng.uniform(0.0, 0.2, n)  # buffs/10
+    out[:, 7] = rng.uniform(0.0, 1.0, n)  # style/4
+    out[:, 8:14] = rng.random((n, 6))  # 位置 + 冷却 (已归一化)
+    out[:, 14:24] = (rng.random((n, 10)) < 0.5).astype(np.float32)
+    out[:, 23] = 1.0  # WAIT恒合法
     return out
 
 
@@ -54,13 +61,13 @@ def main() -> int:
 
     x = make_inputs()
     np.savetxt(TMP_INPUT, x, fmt="%.9g", delimiter=",")
-    subprocess.run([PROBE, WEIGHTS, TMP_INPUT, TMP_OUTPUT], check=True,
-                   capture_output=True)
+    subprocess.run(
+        [PROBE, WEIGHTS, TMP_INPUT, TMP_OUTPUT], check=True, capture_output=True
+    )
     cpp = np.loadtxt(TMP_OUTPUT, delimiter=",", dtype=np.float64)
 
     net = DQN()
-    net.load_state_dict(torch.load(os.path.join(HERE, "dqn.pt"),
-                                   map_location="cpu"))
+    net.load_state_dict(torch.load(os.path.join(HERE, "dqn.pt"), map_location="cpu"))
     net.eval()
     with torch.no_grad():
         ref = net(torch.FloatTensor(x)).numpy().astype(np.float64)
@@ -77,8 +84,8 @@ def main() -> int:
     if diff.max() > TOL:
         print("FAIL — C++ 前向与 PyTorch 不一致")
         for i in range(min(5, len(x))):
-            print(f"  [{i}] cpp={np.round(cpp[i],5)}")
-            print(f"      ref={np.round(ref[i],5)}")
+            print(f"  [{i}] cpp={np.round(cpp[i], 5)}")
+            print(f"      ref={np.round(ref[i], 5)}")
         return 1
     print("OK — C++ 手写前向与 PyTorch 一致 (权重布局 + ReLU 均正确)")
     os.remove(TMP_INPUT)

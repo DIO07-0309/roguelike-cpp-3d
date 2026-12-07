@@ -65,6 +65,11 @@ private:
     const std::vector<float>* _legal_override = nullptr;
 };
 
+// ── 生产开关 (--dqn-mirror / --dqn-weights) ──
+// 定义在 .cpp 而非 main.cpp: 测试目标不链接 main, 否则会 undefined reference.
+extern bool g_dqn_mirror_enabled;
+extern std::string g_dqn_weights_path;
+
 // ── 装配入口 (零侵入 MirrorAgent) ──
 // 成功: agent 的 MlPredictor 插槽被填上, DQNN 层开始参与仲裁链。
 // 失败或权重不可用: 返回 nullptr 且**不改动 agent**, 仲裁链保持原状。

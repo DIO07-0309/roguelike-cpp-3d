@@ -130,6 +130,8 @@ extern bool g_window_hidden;
 extern bool g_autocontinue;
 extern int  g_goto_floor;
 bool g_meta_preview = false;   // P2-meta: --meta-preview 直接打开天赋树取证
+extern bool g_dqn_mirror_enabled;      // 定义在 ai/rl/dqn_mirror_bridge.cpp
+extern std::string g_dqn_weights_path;
 
 // ═══════════════════════════════════════════════════════════════
 // main 启动编排 (G44: 原 302 行拆为 4 个阶段函数 + 40 行调度骨架)
@@ -238,6 +240,10 @@ static bool _parse_evidence_flags(const std::string& arg, int& i) {
         g_relic_preview = true;  // P2b5: 强制高光圣物特写取证
     } else if (arg == "--meta-preview") {
         g_meta_preview = true;   // P2-meta: 直接打开天赋树取证
+    } else if (arg == "--dqn-mirror") {
+        g_dqn_mirror_enabled = true;   // DQN 决策层接入镜像仲裁
+    } else if (arg == "--dqn-weights" && i + 1 < __argc) {
+        g_dqn_weights_path = __argv[++i];
     } else {
         return false;
     }

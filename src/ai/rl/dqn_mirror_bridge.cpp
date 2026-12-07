@@ -3,6 +3,10 @@
 #include "ai/mirror/mirror_agent.h"
 #include "ai/mcts/action.h"
 
+// 生产开关 (main.cpp 解析, 测试目标也能链接)
+bool g_dqn_mirror_enabled = false;
+std::string g_dqn_weights_path = "tools/rl/dqn_weights.bin";
+
 namespace rl {
 
 int combat_action_to_player_action(int combat_action) {

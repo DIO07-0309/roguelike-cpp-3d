@@ -19,7 +19,11 @@
 #include "ai/mirror/mirror_agent.h"                       // F15.3
 #include "ai/rl/q_agent.h"                                // v0.9.30: RL 镜像决策层
 #include "ai/mirror/tactical_policy.h"   // v0.9.36 G32-E: 战术规则策略层
+#include "ai/rl/dqn_mirror_bridge.h"     // DQN 生产路径 (--dqn-mirror)
 #include "core/logger.h"   // M4: [MIRROR-ACC] 战斗统计进 game.log
+
+extern bool g_dqn_mirror_enabled;        // main.cpp
+extern std::string g_dqn_weights_path;   // main.cpp
 
 // ============================================================
 // D6 Step3: BossSystemDirector — 组合所有Boss子系统
@@ -263,6 +267,15 @@ void BossSystemDirector::_build_mirror_agent_layers(
     // 而 set_ml_predictor 填的是最高优先级的 ML 槽, 故装上后会盖过下面所有层。
     // 这是刻意的 — 规则策略比学习型策略可靠(G32-D 实测 60% vs 37%),
     // 故让它作为 ML 槽的替代实现而非叠加层。
+    // DQN 决策层: 权重缺失/加载失败时 install 返回 nullptr, 仲裁链保持原状.
+    // 先装 DQN, 再由 tactical 覆盖 (规则策略实测更可靠时保持其优先级).
+    if (g_dqn_mirror_enabled) {
+        if (rl::install_dqn_predictor(*_mirror_agent, g_dqn_weights_path, (int)profile.style))
+            LOG_INFO("[MIRROR] DqnMirror active (%s)", g_dqn_weights_path.c_str());
+        else
+            LOG_INFO("[MIRROR] DqnMirror unavailable (%s), fallback to rules",
+                     g_dqn_weights_path.c_str());
+    }
     if (mirror::install_tactical_predictor_if_enabled(*_mirror_agent)) {
         LOG_INFO("[MIRROR] TacticalPolicy active (--tactical-mirror)");
     }
