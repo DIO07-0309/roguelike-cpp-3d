@@ -32,6 +32,13 @@ void MetaSystem::load_from_defs() {
         "exp_bonus","buff_dur","skill_cd","build_speed","crit_bonus",nullptr
     };
 
+    // 先数实际节点并 reserve: _nodes[i].id/name/desc 指向 _node_texts 的 c_str(),
+    // 若 vector 中途重分配, 先前保存的指针全部悬垂 → id 匹配失败 (偶发).
+    int present = 0;
+    for (int i = 0; ORDER[i]; i++)
+        if (get_meta_node_def(ORDER[i])) present++;
+    _node_texts.reserve((size_t)present * 3);
+
     int count = 0;
     for (int i = 0; ORDER[i] && count < 10; i++) {
         const MetaNodeDef* def = get_meta_node_def(ORDER[i]);

@@ -239,11 +239,17 @@ std::vector<WeaponAttackResult> WeaponExecutor::execute(
     double game_time,
     AudioServer* audio,
     Game::ObjectPool<Projectile>* projectiles,
-    GameMap* map)
+    GameMap* map,
+    int dir_override,
+    bool force)
 {
     std::vector<WeaponAttackResult> results;
     if (!player || !player->combat.is_alive) return results;
-    if (!player->weapon.can_attack(game_time)) return results;
+    // P2-timing: 延迟命中时攻击已在按下瞬间就绪过, 不再重复检查.
+    if (!force && !player->weapon.can_attack(game_time)) return results;
+    // 方向快照: 命中按按下瞬间的朝向; 结束恢复实时朝向.
+    const Direction saved_dir = player->direction;
+    if (dir_override >= 0) player->direction = (Direction)dir_override;
 
     const WeaponDef* def = player->weapon.current_def();
     if (!def) return results;
@@ -261,6 +267,7 @@ std::vector<WeaponAttackResult> WeaponExecutor::execute(
         results = _resolve_normal(player, def, stage, rpx, wp, origin, rt, projectiles);
 
     _finalize_attack(player, def, stage, results, game_time, audio);
+    player->direction = saved_dir;   // P2-timing: 恢复
     return results;
 }
 
@@ -327,7 +334,7 @@ static void _finalize_attack(Player* p, const WeaponDef* def,
 
     // ── Advance + emit + audio ──
     int stage_before = p->weapon.combo_index();
-    p->weapon.execute_attack(game_time);
+    p->weapon.finish_attack(game_time);  // P2-timing: 只推进连段, recovery 已在按下时设置
     GameEventType gev = stage_before == 0 ? GameEventType::WEAPON_STAGE_1
                       : stage_before == 1 ? GameEventType::WEAPON_STAGE_2
                       : GameEventType::WEAPON_SPECIAL;

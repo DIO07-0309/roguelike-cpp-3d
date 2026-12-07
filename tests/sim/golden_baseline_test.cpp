@@ -112,16 +112,21 @@ const nlohmann::json* run_at(const nlohmann::json& report, size_t i) {
 //   统一到 heal_player 出口, hunter_gloves/ancient_crown/dragon_heart 攻击数值
 //   对齐文案 (+10%/+8%/+15%), dragon_heart 补防御+8, blood_pool 补击杀回血。
 //   run1 kills 55→54 / dmg 3456→3296, run3 dmg 5836→6136; run0/run2 不变。
+// ═ P2-timing 武器节奏接线基线更新 (2026-12-08) ═
+//   windup/hit_frame/cancel_window 从零消费变为真实时序: 按下启动, 命中帧结算,
+//   cancel_window 允许后摇提前取消 (连段更快)。sim 不加门控, 固定 seed 全部漂移:
+//   floor [11,12,3,15]→[7,13,12,15], kills [52,54,10,76]→[31,69,59,76]。
+//   GOLDEN-002/003 确定性仍 PASS。中途曾因连点重置 pending 导致所有局卡 F1, 已修。
 TEST(GoldenBaseline, FixedSeedOutcomeIsMatchesBaseline) {
     const nlohmann::json r = run_sim_report(4, 4242u);
     ASSERT_TRUE(r.contains("runs")) << "report 缺少 runs 字段";
     ASSERT_GE(r["runs"].size(), 4u) << "sim 未产出 4 局";
 
-    const int    base_floor[] = {11, 12, 3, 15};
-    const int    base_kills[] = {52, 54, 10, 76};
-    const long   base_dmg[]   = {4426, 3296, 78, 6136};
-    const char*  base_weapon[] = {"crossbow_legendary", "spear_common",
-                                  "dagger_common", "sword_common"};
+    const int    base_floor[] = {7, 13, 12, 15};
+    const int    base_kills[] = {31, 69, 59, 76};
+    const long   base_dmg[]   = {1383, 3437, 4870, 4780};
+    const char*  base_weapon[] = {"spear_epic", "fist_basic",
+                                  "crossbow_rare", "sword_legendary"};
 
     for (size_t i = 0; i < 4u; ++i) {
         const nlohmann::json* run = run_at(r, i);

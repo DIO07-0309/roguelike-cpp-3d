@@ -487,6 +487,7 @@ void GameScene::enter_floor(int floor, uint32_t seed) {
 
 // I-1: 局内瞬时状态清零 + 楼层级遗物回收
 void GameScene::_reset_floor_play_state() {
+    if (player) player->weapon.cancel_pending_hit();  // P2-timing: 换层清残留
     ground_items.clear();
     inventory_open = false;
     inventory_cursor = 0;
@@ -1243,6 +1244,7 @@ bool GameScene::_try_relic_death_save() {
 }
 bool GameScene::_handle_player_death(float dt) {
     if (!player->combat.is_alive) {
+        player->weapon.cancel_pending_hit();  // P2-timing: 死亡清残留
         // P2: 保命圣物先拦截 (sim 与真实游戏同逻辑).
         if (_try_relic_death_save()) return false;
         // G5.6: sim 模式短路死亡流程 — _collect_sim_stats 内部已处理重启/退出

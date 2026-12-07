@@ -58,7 +58,12 @@ private:
     float _sim_last_step = -1.0f;
 
     // G9: weapon-driven attack helpers
-    void _weapon_attack(GameScene& gs, Player& p);
+    void _weapon_attack(GameScene& gs, Player& p);        // P2-timing: 按下只启动时序
+    void _resolve_pending_hit(GameScene& gs, Player& p);   // P2-timing: 命中帧结算
+    void _play_hit_feedback(GameScene& gs, Player& p, int stage,
+                            const std::vector<WeaponAttackResult>& results);
+    int  _pending_stage = -1;              // 按下时的段位快照 (命中时 combo 尚未推进)
+    bool _pending_diag_can_attack = false; // 按下瞬间是否就绪 (sim 诊断)
     void _kill_target(GameScene& gs, Monster* target);
     void _process_weapon_result(GameScene& gs, Player& p,
                                 const WeaponAttackResult& r);

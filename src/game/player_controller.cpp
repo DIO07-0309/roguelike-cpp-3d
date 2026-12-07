@@ -60,10 +60,10 @@ void PlayerController::reset_floor_state() {
 void PlayerController::tick(float dt) {
     if (!_scene || !_scene->player || !_scene->player->combat.is_alive) return;
     _init_behavior_context(dt);
+    auto& gs = *_scene;
+    _resolve_pending_hit(gs, *gs.player);  // P2-timing: 命中帧到点立即结算
 
     // ── 移动 ──
-    auto& gs = *_scene;
-
     // M4.2: 镜像冻结期间玩家禁移动 (仍 tick 怪物AI与玩家buff)
     if (gs.player_frozen_by_mirror()) { _tick_mirror_frozen(dt); return; }
 
@@ -759,41 +759,57 @@ static void _play_weapon_recipe(VFXServer& vfx, const WeaponDef* def, int stage,
     const std::string& recipe = def->stages[stage].vfx_recipe;
     if (!recipe.empty()) vfx.play_recipe_scaled(recipe.c_str(), px, py, dir, range_px);
 }
+// P2-timing: 按下只启动时序 (伤害在 hit_frame 由 _resolve_pending_hit 结算).
 void PlayerController::_weapon_attack(GameScene& gs, Player& p) {
-    // Read stage BEFORE execute advances the combo
-    int stage = p.weapon.combo_index();
-    // P3-redesign: can_attack 必须在 execute 前采样 (execute 推进 combo 会改变结果)
-    const bool diag_can_attack = gs._sim_mode && p.weapon.can_attack(gs.game_time);
+    const WeaponDef* def = p.weapon.current_def();
+    if (!def) return;
+    const int stage = p.weapon.combo_index();
+    if (stage < 0 || stage >= def->stage_count) return;
+    // 未就绪 (含上一击命中未结算) 直接忽略, 否则会不断重置 pending 导致永远不出伤.
+    const bool ready = p.weapon.can_attack(gs.game_time);
+    _pending_diag_can_attack = gs._sim_mode && ready;
+    if (!ready) return;
+    _pending_stage = stage;
+    p.weapon.begin_attack(def->stages[stage], gs.game_time, p.direction);
+}
+
+// P2-timing: 命中帧结算 — 复用原 execute 全链路, 用按下瞬间的段位/朝向.
+void PlayerController::_resolve_pending_hit(GameScene& gs, Player& p) {
+    if (!p.weapon.has_pending_hit()) return;
+    const Direction dir = p.weapon.pending_hit_dir();
+    const int stage = (_pending_stage >= 0) ? _pending_stage : p.weapon.combo_index();
+    p.weapon.consume_pending_hit();   // 一次性: 防同帧双结算
     std::vector<Monster*> mlist;
     for (auto& m : gs.monsters) mlist.push_back(m.get());
-    auto results = WeaponExecutor::execute(
-        &p, mlist, gs.game_time, gs.get_tree()->get_audio(),
-        &gs.projectiles, gs.game_map.get());
-    _record_attack_diag(gs, p, stage, results, diag_can_attack);
-    // Feedback always, even on whiff
+    auto results = WeaponExecutor::execute(&p, mlist, gs.game_time,
+        gs.get_tree()->get_audio(), &gs.projectiles, gs.game_map.get(),
+        (int)dir, true);
+    _record_attack_diag(gs, p, stage, results, _pending_diag_can_attack);
     p.combo.hit(gs.game_time);
     p._last_attack_time = gs.game_time;
-    // 空挥只表达"挥了", 走与命中同构的流派缩放出口.
+    _play_hit_feedback(gs, p, stage, results);
+    _pending_stage = -1;
+}
+
+// P2-timing: 命中反馈 (震屏 + 武器 VFX + 流派配方 + 真实几何).
+void PlayerController::_play_hit_feedback(GameScene& gs, Player& p, int stage,
+        const std::vector<WeaponAttackResult>& results) {
     gs._presentation.trigger_shake(_whiff_shake(p.weapon.current_def(), stage) *
         gs._presentation.get_theme().camera.shake_scale);
-    // G9: Per-weapon per-stage VFX (comprehensive)
     VFXServer vfx;
-    float px = p.entity.rect.x + p.entity.rect.width/2;
-    float py = p.entity.rect.y + p.entity.rect.height/2;
+    const float px = p.entity.rect.x + p.entity.rect.width / 2;
+    const float py = p.entity.rect.y + p.entity.rect.height / 2;
     const WeaponDef* def = p.weapon.current_def();
-    WeaponType wt = def ? def->type : WeaponType::FIST;
+    const WeaponType wt = def ? def->type : WeaponType::FIST;
     AttackGeometry stage_geo{};
     _compute_stage_geometry(p, def, stage_geo);
     WeaponVFXContext ctx{gs, vfx, p, px, py, stage, stage_geo,
                          stage_geo.direction.x, stage_geo.direction.y, results};
     _dispatch_weapon_vfx(ctx, (int)wt);
     _play_weapon_recipe(vfx, def, stage, px, py, p.direction, stage_geo.range_px);
-    // P3-combo: 盖真实判定几何 (尺寸取 stage_geo 原值, 不乘表现系数).
     stamp_weapon_geometry(vfx.effects, stage_geo);
     for (auto& e : vfx.effects) gs.active_effects.push_back(e);
-    vfx.effects.clear();
-    if (results.empty()) return; // whiff: VFX + shake played
-    _apply_post_hit(ctx);
+    if (!results.empty()) _apply_post_hit(ctx);
 }
 
 void PlayerController::_compute_stage_geometry(Player& p, const WeaponDef* def, AttackGeometry& geo) {

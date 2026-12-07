@@ -233,6 +233,7 @@ add_roguelike_test(mirror_acc_test    mirror/mirror_acc_test.cpp)
 add_roguelike_test(analyzer_test      mirror/player_behavior_analyzer_test.cpp)
 add_roguelike_test(mirror_tactic_test mirror/mirror_tactic_test.cpp)
 add_roguelike_test(build_reaction_test mirror/build_reaction_test.cpp)  # B5: 构筑镜像反应表/触发
+add_roguelike_test(weapon_timing_test weapon/weapon_timing_test.cpp)    # P2-timing: 取消窗口/命中延迟
 # v0.9.35 G32-D: TacticalPolicy 规则策略测试 (默认关闭保证 + 优先级)
 add_roguelike_test(tactical_policy_test mirror/tactical_policy_test.cpp)
 add_roguelike_test(tactical_chain_test mirror/tactical_chain_test.cpp)

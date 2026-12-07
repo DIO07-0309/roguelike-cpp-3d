@@ -86,8 +86,9 @@ TEST(MetaTree, MaxLevelRejected) {
     MetaGuard guard;
     g_meta.add_currency({9999, 0, 0});
     const int max_lv = 3;  // potion_start max_level=3
-    for (int i = 0; i < max_lv; ++i)
-        ASSERT_TRUE(g_meta.purchase_node("potion_start")) << i;
+    // 从当前等级买满 (测试机存档可能已有等级, 不假设 0)
+    for (int lv = g_meta.node_level("potion_start"); lv < max_lv; ++lv)
+        ASSERT_TRUE(g_meta.purchase_node("potion_start")) << "lv " << lv;
     EXPECT_EQ(g_meta.node_level("potion_start"), max_lv);
     EXPECT_EQ(g_meta.node_cost("potion_start"), -1) << "满级费用应为 -1";
     const int soul = g_meta.currency().soul_fragments;

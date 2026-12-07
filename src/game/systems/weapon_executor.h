@@ -24,7 +24,9 @@ public:
         double game_time,
         AudioServer* audio,
         Game::ObjectPool<Projectile>* projectiles = nullptr,
-        GameMap* map = nullptr);
+        GameMap* map = nullptr,
+        int dir_override = -1,   // P2-timing: -1=实时朝向; 否则按下瞬间快照
+        bool force = false);    // P2-timing: true=跳过 can_attack (延迟命中结算)
 
     // G9.1: Tick ongoing multi-hit specials (nunchaku flurry, spear rapid).
     // Call once per frame from GameScene::_process().
