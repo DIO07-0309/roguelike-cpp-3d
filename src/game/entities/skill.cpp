@@ -238,21 +238,70 @@ std::string SlashSkill::_apply_slash_triggers(const std::vector<Monster*>& hit,
         }
         // D3 Step3 E2: 100%附加 bleed
         if (evolution_lv >= 2) { apply_buff(t, "bleed", 1); extra += " 流血!"; }
+        // P2-evo: 变体专属进化 (共享类按 id 定制)
+        if (_skill_id == "blood_slash" && evolution_lv >= 1) {
+            apply_buff(t, "bleed", 1); extra += " 血刃!";
+        }
+        if (_skill_id == "frost_edge") {
+            if (evolution_lv >= 1) apply_buff(t, "slow", 1);
+            if (evolution_lv >= 2 && (rng() % 100) < 25) {
+                apply_buff(t, "freeze", 1); extra += " 冻结!";
+            }
+        }
     }
     return extra;
+}
+
+// P2-evo: 目标身上是否有某 buff
+static bool _has_buff(const Monster* m, const char* id) {
+    if (!m) return false;
+    for (const auto& b : m->active_buffs)
+        if (b.id == id) return true;
+    return false;
 }
 
 // 多段伤害: 每个目标 hits_per 次 (level>=3 时二连击)
 int SlashSkill::_deal_slash_damage(Player* caster, const std::vector<Monster*>& hit,
                                    float base, float power, int hits_per) {
     int total = 0;
+    bool frost_kill = false;
     for (auto* t : hit) {
+        if (!t) continue;
+        const bool bleeding = _has_buff(t, "bleed");
+        const bool frozen = _has_buff(t, "freeze");
         for (int i = 0; i < hits_per; i++) {
             int dmg = calculate_damage((int)(base * power),
                 t->combat.get_effective_defense(AttackType::PHYSICAL));
+            // P2-evo: 血刃 Lv2 — 流血目标 +50%
+            if (_skill_id == "blood_slash" && evolution_level >= 2 && bleeding)
+                dmg = dmg * 3 / 2;
             t->combat.take_damage(dmg);
             total += dmg;
         }
+        // P2-evo: 血刃 Lv3 — 击杀流血目标回 5% 最大生命
+        if (_skill_id == "blood_slash" && evolution_level >= 3 && bleeding
+            && !t->combat.is_alive)
+            caster->combat.heal((int)(caster->combat.max_hp * 0.05f));
+        // P2-evo: 冰锋 Lv3 — 击杀冻结目标触发冰爆
+        if (_skill_id == "frost_edge" && evolution_level >= 3 && frozen
+            && !t->combat.is_alive)
+            frost_kill = true;
+    }
+    if (frost_kill) total += _frost_nova(caster, hit, base, power);
+    return total;
+}
+
+// P2-evo: 冰爆对剩余目标追加 50% 魔法伤害
+int SlashSkill::_frost_nova(Player* caster, const std::vector<Monster*>& hit,
+                           float base, float power) {
+    (void)caster;
+    int total = 0;
+    for (auto* t : hit) {
+        if (!t || !t->combat.is_alive) continue;
+        int dmg = calculate_damage((int)(base * power * 0.5f),
+            t->combat.get_effective_defense(AttackType::MAGICAL), AttackType::MAGICAL);
+        t->combat.take_damage(dmg);
+        total += dmg;
     }
     return total;
 }
@@ -410,6 +459,30 @@ int FireballSkill::_deal_fireball_split(
     return total;
 }
 
+// P2-evo: Lv2 燃烧 + 陨石 Lv3 中心追加 (total 累加, 返回展示文本)
+std::string FireballSkill::_apply_fireball_evolution(
+        const std::vector<Monster*>& chosen, float base, float power, int& total) {
+    std::string extra;
+    if (evolution_level >= 2) {
+        const int stacks = (_skill_id == "meteor") ? 3 : 2;
+        for (auto* t : chosen) apply_buff(t, "burn", stacks);
+        extra += " 燃烧!";
+    }
+    if (_skill_id == "meteor" && evolution_level >= 3)
+        total += _deal_meteor_center(chosen, base, power);
+    return extra;
+}
+
+// P2-evo: 陨石 Lv3 中心追加伤害 (总伤害达到 3 倍)
+int FireballSkill::_deal_meteor_center(const std::vector<Monster*>& chosen,
+                                       float base, float power) {
+    if (chosen.empty() || !chosen[0]) return 0;
+    int dmg = calculate_damage((int)(base * power * 2.0f),
+        chosen[0]->combat.get_effective_defense(AttackType::MAGICAL), AttackType::MAGICAL);
+    chosen[0]->combat.take_damage(dmg);
+    return dmg;
+}
+
 // Buff 触发规则: 只对 chosen[0] 判一次, 返回展示用文本
 std::string FireballSkill::_apply_fireball_triggers(
     Player* caster, const std::vector<Monster*>& chosen, bool is_heavy) {
@@ -442,8 +515,8 @@ std::string FireballSkill::execute(Player* caster, std::vector<Monster*>& target
     });
 
     float frng = is_heavy ? _range * 1.5f : _range;
-    // D3 Step3 E1: 半径+40%
-    if (evolution_level >= 1) frng *= 1.4f;
+    // D3 Step3 E1: 半径+40% (陨石变体为 +50%)
+    if (evolution_level >= 1) frng *= (_skill_id == "meteor") ? 1.5f : 1.4f;
     float range_px = frng * 32.0f;
 
     std::vector<Monster*> chosen = _pick_fireball_targets(caster, alive, range_px);
@@ -458,6 +531,7 @@ std::string FireballSkill::execute(Player* caster, std::vector<Monster*>& target
     total += _deal_fireball_split(caster, alive, chosen, range_px, base, power);
 
     std::string extra = _apply_fireball_triggers(caster, chosen, is_heavy);
+    extra += _apply_fireball_evolution(chosen, base, power, total);
     std::string label = (is_heavy ? "重·" : "") + std::string("神罚Lv") + std::to_string(level);
     return label + " 命中 " + std::to_string(chosen.size())
            + " 目标，造成 " + std::to_string(total) + " 伤害" + extra
@@ -505,10 +579,25 @@ std::string SelfHealSkill::execute(Player* caster, std::vector<Monster*>&, GameM
     if (level >= 3) { _regen_left = 4.0f; d += "（+4秒持续再生）"; }
     apply_triggers_self(triggers, caster);
     if (!triggers.empty()) d += " " + get_buff_display_name(triggers[0].buff_id) + "!";
+    // P2-evo: 血之契约 Lv1 消耗生命换额外回复; 冰晶护体 Lv1 获得防御
+    if (_skill_id == "blood_pact" && evolution_level >= 1) {
+        int hp_cost = (int)(caster->combat.max_hp * 0.05f);
+        caster->combat.current_hp = std::max(1, caster->combat.current_hp - hp_cost);
+        int bonus = caster->combat.heal((int)(instant * 0.30f));
+        d += " 血祭+" + std::to_string(bonus) + "HP";
+    }
+    if (_skill_id == "blizzard_ward" && evolution_level >= 1) {
+        apply_buff(caster, "defense_up", 1);
+        d += " 寒冰甲!";
+    }
     // D2 Step2: Heavy → 额外获得 attack_up
     if (is_heavy) { apply_buff(caster, "attack_up", 1); d += " +ATK↑!"; }
-    // D3 Step3 E2: 回血后额外attack_up
-    if (evolution_level >= 2) { apply_buff(caster, "attack_up", 1); d += " +战意!"; }
+    // D3 Step3 E2: 回血后额外attack_up (血之契约变体为 3 层)
+    if (evolution_level >= 2) {
+        const int stacks = (_skill_id == "blood_pact") ? 3 : 1;
+        apply_buff(caster, "attack_up", stacks);
+        d += " +战意!";
+    }
     // D3 Step3 E3: 护盾 (数值 = 20% max_hp)
     if (evolution_level >= 3) {
         apply_buff(caster, "shield", 1);
@@ -693,10 +782,16 @@ std::string ShadowStrikeSkill::execute(Player* caster,std::vector<Monster*>& tar
     // Simplified: always backstab if teleport succeeded (we teleported behind)
     // G9.3: Dagger PIERCE synergy → +30% backstab damage
     float mult=_backstab_mult;if(evolution_level>=2)mult*=1.5f;if(is_heavy)mult*=1.3f;
+    // P2-evo: 影切 Lv1「对满血目标 +60%」
+    if(_skill_id=="shadow_slice"&&evolution_level>=1&&t->combat.current_hp>=t->combat.max_hp)mult*=1.6f;
     if(caster->last_attack.primary_tag == AttackTag::PIERCE) mult*=1.3f;
     float base=get_effective_attack(caster)*1.8f*get_power_multiplier();
     int dmg=calculate_damage((int)(base*mult),t->combat.get_effective_defense(AttackType::PHYSICAL));
     t->combat.take_damage(dmg);
+    // P2-evo: 影切 Lv3「20% HP 以下即死」(Boss 豁免)
+    if(_skill_id=="shadow_slice"&&evolution_level>=3&&!t->is_boss
+       &&t->combat.is_alive&&t->combat.current_hp*5<=t->combat.max_hp)
+        t->combat.take_damage(t->combat.current_hp);
     if((rng()%1000)/1000.0f<0.20f)apply_buff(t,"fear",1);
     if(evolution_level>=1)apply_buff(caster,"shadow_veil",1);
     return"暗影突刺Lv"+std::to_string(level)+" 背刺! 造成"+std::to_string(dmg)+"伤害";}

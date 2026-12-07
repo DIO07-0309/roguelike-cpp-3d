@@ -132,6 +132,9 @@ protected:
                            float base, float power, int hits_per);
     int _deal_shockwave(Player* caster, const std::vector<Monster*>& targets,
                         int cone_range, float base, float power);
+    // P2-evo: 冰锋 Lv3 冰爆 (击杀冻结目标 → 周围追加伤害)
+    int _frost_nova(Player* caster, const std::vector<Monster*>& hit,
+                    float base, float power);
     int _cone_range = 1;
 };
 
@@ -155,6 +158,12 @@ protected:
     std::string _apply_fireball_triggers(Player* caster,
                                          const std::vector<Monster*>& chosen,
                                          bool is_heavy);
+    // P2-evo: 陨石 Lv3 中心追加伤害
+    int _deal_meteor_center(const std::vector<Monster*>& chosen,
+                            float base, float power);
+    // P2-evo: Lv2 燃烧 + 陨石 Lv3 中心追加
+    std::string _apply_fireball_evolution(
+        const std::vector<Monster*>& chosen, float base, float power, int& total);
     int _target_count = 1;
     float _range = 6.0f;
 };

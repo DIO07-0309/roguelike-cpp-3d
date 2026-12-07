@@ -85,6 +85,7 @@ endfunction()
 add_roguelike_test(registry_test    registry/registry_test.cpp)
 add_roguelike_test(damage_test      combat/damage_test.cpp)
 add_roguelike_test(skill_execute_test combat/skill_execute_test.cpp)  # G14: Skill::execute 伤害数值基线 (此前零覆盖)
+add_roguelike_test(skill_evolution_test combat/skill_evolution_test.cpp)  # P2-evo: 进化承诺契约
 add_roguelike_test(hd2d_scene_builder_test rendering/hd2d_scene_builder_test.cpp)  # G14: 3D 构建纯翻译层契约
 # A21-fix: 3D 掉落物模型世界变换顺序 + 背包满拾取反馈
 add_roguelike_test(hd2d_ground_item_test rendering/hd2d_ground_item_test.cpp)
