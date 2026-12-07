@@ -271,3 +271,23 @@ TEST(SpawnTablesLoad, MalformedJsonReturnsFalseAndKeepsData) {
     EXPECT_EQ(g_spawn_default, "slime");
     std::remove(bad.c_str());
 }
+
+// P2: 群系怪池过滤 (biomes.json enemy_pool 此前零消费)
+TEST(SpawnTablesBiomePool, FiltersSlotCandidates) {
+    ASSERT_TRUE(load_spawn_slots("resources/enemy_slots.json"));
+    // 槽位 6 在 F8 的候选为 charger / lightning_orb; 只允许 charger.
+    std::vector<std::string> only_charger{"charger"};
+    for (int i = 0; i < 50; ++i) {
+        const std::string* id = pick_slot_monster(6, 8, &only_charger);
+        ASSERT_NE(id, nullptr);
+        EXPECT_EQ(*id, "charger");
+    }
+    // 没有匹配候选 → 回退原槽位, 不得返回空.
+    std::vector<std::string> none{"__no_such_monster__"};
+    const std::string* fb = pick_slot_monster(6, 8, &none);
+    ASSERT_NE(fb, nullptr);
+    EXPECT_TRUE(*fb == "charger" || *fb == "lightning_orb");
+    // 空池 = 原行为.
+    std::vector<std::string> empty;
+    EXPECT_NE(pick_slot_monster(6, 8, &empty), nullptr);
+}

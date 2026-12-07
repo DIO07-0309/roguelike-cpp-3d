@@ -38,7 +38,9 @@ const SpawnSlot* get_spawn_slot(int slot_index);
 
 // 槽位内加权抽签。候选 <=1 时绝不消耗全局 rng() — 这是与旧 switch 逐位等价的
 // 关键: 旧代码对单候选槽位(含槽位6越界被过滤后)直接返回字面量, 不掷骰。
-const std::string* pick_slot_monster(int slot_index, int floor);
+// allowed 非空时只在该集合内抽签 (群系怪池); 无匹配候选则回退全部候选.
+const std::string* pick_slot_monster(int slot_index, int floor,
+                                     const std::vector<std::string>* allowed = nullptr);
 
 // 挑战房池为均匀抽签; rng 由调用方以 wave_seed 派生后传入, 不触碰全局 rng()。
 const std::string* pick_challenge_monster(int floor, int wave, uint32_t rng);

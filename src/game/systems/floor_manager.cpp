@@ -9,6 +9,7 @@
 #include "floor_config.h"
 #include "growth_curve.h"
 #include "spawn_tables.h"   // A6-S2 批次9: 槽位 -> 具体怪 id (resources/enemy_slots.json)
+#include "world/biome.h"    // P2: 群系怪池 (enemy_pool 此前零消费)
 
 // D1: 从 FloorConfig 读取概率 → 返回怪物类型 (G5.3: 12 slots)
 static const char* _pick_monster_type(const FloorConfig& cfg) {
@@ -25,7 +26,11 @@ static const char* _pick_monster_type(const FloorConfig& cfg) {
             if (roll < sum) {
                 // 批次9: 槽位 -> 具体怪 id 迁至 resources/enemy_slots.json
                 // 加权抽签与旧 switch 逐位等价 (单候选不掷骰), 见设计 §6
-                const std::string* id = pick_slot_monster(i, cfg.floor);
+                // P2: 群系怪池优先 (biomes.json enemy_pool 此前零消费)
+                const BiomeDef* biome = get_biome_for_floor(cfg.floor);
+                const std::vector<std::string>* pool =
+                    (biome && !biome->enemy_pool.empty()) ? &biome->enemy_pool : nullptr;
+                const std::string* id = pick_slot_monster(i, cfg.floor, pool);
                 return id ? id->c_str() : g_spawn_default.c_str();
             }
     }

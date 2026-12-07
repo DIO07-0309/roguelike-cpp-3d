@@ -90,16 +90,28 @@ const SpawnSlot* get_spawn_slot(int slot_index) {
     return &g_spawn_slots[(size_t)slot_index];
 }
 
-const std::string* pick_slot_monster(int slot_index, int floor) {
+// P2: 群系池过滤辅助 (线性, 池只有几个元素)
+static bool _pool_contains(const std::vector<std::string>& pool, const std::string& id) {
+    for (const auto& e : pool) if (e == id) return true;
+    return false;
+}
+
+const std::string* pick_slot_monster(int slot_index, int floor,
+                                     const std::vector<std::string>* allowed) {
     const SpawnSlot* s = get_spawn_slot(slot_index);
     if (!s || s->candidates.empty()) return nullptr;
     std::vector<const SpawnCandidate*> elig;
     uint64_t total = 0;
     for (const auto& c : s->candidates) {
         if (floor < c.floor_start || floor > c.floor_end) continue;
+        // P2: 群系怪池过滤 (只在有池时生效; 空池保持逐位等价)
+        if (allowed && !allowed->empty() && !_pool_contains(*allowed, c.id)) continue;
         elig.push_back(&c);
         total += (uint64_t)c.weight;
     }
+    // 该槽位在本层没有群系池内的怪 → 回退原槽位, 不让刷怪断掉
+    if (elig.empty() && allowed && !allowed->empty())
+        return pick_slot_monster(slot_index, floor, nullptr);
     if (elig.empty() || total == 0) return nullptr;
     if (elig.size() == 1) return &elig[0]->id;   // 单候选不掷骰, 逐位等价关键
     uint64_t roll = rng() % (uint64_t)total;
