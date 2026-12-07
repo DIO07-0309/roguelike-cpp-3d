@@ -12,6 +12,7 @@
 #include "core/logger.h"
 #include "scenes/game_scene.h"
 #include "scenes/title_scene.h"
+#include "floor_config.h"           // P2: 楼层配置统一真源
 #include "scenes/meta_tree_scene.h"  // P2-meta: --meta-preview 取证
 #include "save/save_manager.h"
 #include "meta_progression.h"   // Q3.1: --sim 只读保护
@@ -365,6 +366,7 @@ static void _init_resources(RegistryBuilder& builder) {
                      f.severity == ValSeverity::Error ? "ERR" : "WARN",
                      f.module.c_str(), f.entry_id.c_str(), f.message.c_str());
     }
+    load_floor_configs("resources/floor_config.json");  // P2: 楼层配置统一真源
     g_meta.load_from_defs();  // G3.1: MetaNode 需在 meta 模块加载后重建
     g_meta.load();
     load_vfx_recipes("resources/vfx_recipes.json");          // G5.8.5

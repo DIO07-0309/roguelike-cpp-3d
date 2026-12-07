@@ -1,5 +1,6 @@
 #pragma once
 #include <cstdint>
+#include <string>
 
 // ============================================================
 // D1: FloorConfig — 每层 / 每章的数据配置
@@ -50,6 +51,10 @@ struct ChapterConfig {
     int    start_floor;          // 本段起始楼层
     int    end_floor;            // 本段结束楼层 (含)
 };
+
+// ---- 数据加载 (P2: resources/floor_config.json 为统一真源) ----
+// 内置默认表保留为缺失/损坏时的回退; 成功加载 15 层返回 true.
+bool load_floor_configs(const std::string& json_path);
 
 // ---- 查询接口 ----
 const FloorConfig*   get_floor_config(int floor_number);       // floor ∈ [1,15]

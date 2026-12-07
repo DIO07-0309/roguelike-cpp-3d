@@ -1,11 +1,15 @@
 #include "floor_config.h"
+#include <nlohmann/json.hpp>
+#include <deque>
+#include <fstream>
 
 // D1: 15层配置表. D2 Step4: team_coop. D2 Step5: arena_density
 // arena_density = 每房间放置的ArenaObject数: 章0=0, 章1=1, 章2=2, Boss=2
 // G5.3: enemy_weights[12] = NORMAL,Archer,Shaman,Bomber,Tank,Elite,Charger,Summoner,Sniper,Controller,Ambush,Guardian
 // G5.5: special_room_count boosted for richer run variety
 
-static const FloorConfig FLOORS[] = {
+// P2: 可变表 — 启动时可由 floor_config.json 覆盖 (默认值即回退).
+static FloorConfig FLOORS[] = {
     //  D9: HP/ATK 更平滑, 怪物数量微增, team_coop 随楼层递增
     // G6.1: F1-5 Prison biome, F6-10 Volcano biome, F11-15 Abyss biome — BGM per biome
     // P1-C1: F1 教学层数值带下调 — P1-B 基线 96.6% 死于 F1 (围殴61%/毒35%):
@@ -31,6 +35,67 @@ static const FloorConfig FLOORS[] = {
 static const ChapterConfig CHAPTERS[] = {
     {0, "地牢入口", 1, 5}, {1, "幽暗深渊", 6, 10}, {2, "熔岩炼狱", 11, 15},
 };
+
+// ── P2: JSON 统一真源 ──
+// 内置表先备份为默认值; 每次 load 先恢复默认再覆盖, 保证幂等、不残留上次加载。
+static FloorConfig g_defaults[15];
+static bool g_defaults_saved = false;
+// deque: push_back 不使已保存的 c_str() 失效 (FloorConfig 仍是 const char*).
+static std::deque<std::string> g_floor_texts;
+
+static void _save_defaults_once() {
+    if (g_defaults_saved) return;
+    for (int i = 0; i < 15; i++) g_defaults[i] = FLOORS[i];
+    g_defaults_saved = true;
+}
+
+static const char* _keep_text(const std::string& text) {
+    g_floor_texts.push_back(text);
+    return g_floor_texts.back().c_str();
+}
+
+static void _load_one_floor(const nlohmann::json& e) {
+    const int fl = e.value("floor", 0);
+    if (fl < 1 || fl > 15) return;
+    FloorConfig& c = FLOORS[fl - 1];
+    c.chapter = e.value("chapter", c.chapter);
+    c.chapter_label = _keep_text(e.value("label", std::string(c.chapter_label)));
+    if (e.contains("story") && !e["story"].is_null())
+        c.story_msg = _keep_text(e["story"].get<std::string>());
+    else
+        c.story_msg = nullptr;
+    c.hp_mult = e.value("hp", c.hp_mult);
+    c.atk_mult = e.value("atk", c.atk_mult);
+    c.monster_count = e.value("monsters", c.monster_count);
+    if (e.contains("enemy_weights") && e["enemy_weights"].is_array())
+        for (int k = 0; k < 12 && k < (int)e["enemy_weights"].size(); k++)
+            c.enemy_weights[k] = e["enemy_weights"][k].get<int>();
+    c.special_room_count = e.value("special", c.special_room_count);
+    c.is_boss = e.value("boss", c.is_boss);
+    c.is_rest_floor = e.value("rest", c.is_rest_floor);
+    c.team_coop_chance = e.value("team_coop", c.team_coop_chance);
+    c.arena_density = e.value("arena_density", c.arena_density);
+    c.fov_radius = e.value("fov_radius", c.fov_radius);
+    c.bgm = _keep_text(e.value("bgm", std::string(c.bgm)));
+}
+
+bool load_floor_configs(const std::string& json_path) {
+    _save_defaults_once();
+    for (int i = 0; i < 15; i++) FLOORS[i] = g_defaults[i];  // 幂等基线
+    std::ifstream f(json_path);
+    if (!f.is_open()) return false;
+    nlohmann::json j;
+    try { f >> j; } catch (...) { return false; }
+    if (!j.is_array()) return false;
+    int loaded = 0;
+    for (const auto& e : j) {
+        const int fl = e.value("floor", 0);
+        if (fl < 1 || fl > 15) continue;
+        _load_one_floor(e);
+        loaded++;
+    }
+    return loaded == 15;
+}
 
 const FloorConfig* get_floor_config(int f) { if(f<1||f>15) return &FLOORS[0]; return &FLOORS[f-1]; }
 const ChapterConfig* get_chapter_config(int ch) { if(ch<0||ch>2) return &CHAPTERS[0]; return &CHAPTERS[ch]; }
