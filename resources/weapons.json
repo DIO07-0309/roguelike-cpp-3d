@@ -295,7 +295,7 @@
           "recovery": 0.28,
           "windup": 0.04,
           "hit_frame": 0.12,
-          "cancel_window": 0.4,
+          "cancel_window": 0.3,
           "vfx_recipe": "skill_slash",
           "camera_shake": 2.3,
           "sfx": "melee"
@@ -388,7 +388,7 @@
           "recovery": 0.25,
           "windup": 0.03,
           "hit_frame": 0.1,
-          "cancel_window": 0.4,
+          "cancel_window": 0.3,
           "vfx_recipe": "skill_slash",
           "camera_shake": 2.4,
           "sfx": "melee"
