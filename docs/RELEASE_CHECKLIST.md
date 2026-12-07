@@ -17,7 +17,7 @@
 ### 2. 稳定性
 
 - [ ] 30 分钟实机无崩溃（crash.log 不新增）
-- [x] 99/99 ctest 全绿
+- [x] 104/104 ctest 全绿（2026-12-08 复验；历史记录见下方各版本节）
 - [x] world_validator.py 0 errors 0 warnings
 - [x] 冒烟 20 局：无 NaN/超长局/异常胜率跳变 — exit 0 / NaN=0 / avg_floor 7.75 / F5+F10 Boss 正常击杀
 
@@ -80,10 +80,37 @@
 - **3D 渲染无自动视觉验证手段**：仓库无可重放 replay，raylib 5.0 原生输入无法进程外注入；截图仅覆盖标题画面。
 - **无任何测试实例化 `GameScene`**（`floor_lifecycle_test.cpp:139-144` 刻意不实例化）→ gameplay 联动不可单测。
 
+## 2026-12-08 门禁记录（自动项复验）
+
+> 只记本轮实测到的；需要肉眼验收的项保持 `[ ]`，不代为勾选。
+
+### P0 · 本轮实测通过
+
+| 项 | 结果 | 证据 |
+|----|------|------|
+| Release 构建 | [x] 0 error | `cmake --build build` |
+| 单元测试 | [x] 104/104 | `ctest --test-dir build` |
+| JSON 一致性 | [x] 0 Errors / 0 Warnings | `python tools/world_validator.py` |
+| 函数长度门禁 | [x] 0 超规（184 个 .cpp，阈值 40 行） | `tools/fn_length_scan.py` |
+| 发布包自包含 | [x] 仅 `raylib.dll` + 系统库（dbghelp / KERNEL32 / UCRT / USER32） | `objdump -p build\roguelike_cpp.exe` |
+| 桌面打包版同步 | [x] exe 在根目录，`saves/` 与 `3D模式.exe.lnk` 保留 | `C:\Users\HP\Desktop\Roguelike-CPP-3D版\` |
+
+### P0/P1 · 待用户实机验收（本轮未代验）
+
+- [ ] 30 分钟实机路径：标题 → 教程 11 步 → F1 首战 → 死亡/重开
+- [ ] 30 分钟无崩溃（crash.log 不新增）
+- [ ] 三存档槽：新建 ×3 / 切换 / 满档删除（二次确认）/ 删档不丢结局收集
+- [ ] 选关解锁推进（F5 击杀后 F6+ 可选）
+- [ ] 前 30 分钟视觉一致性、音频、窗口缩放 + letterbox（3:2）
+- [ ] 键位表与实际一致：标题新增 `M 局外成长`；天赋树 `↑↓ 选择 / Enter 购买 / Esc 返回`；死亡结算 `M 打开天赋树`
+- [ ] Boss 登场运镜 / 击杀顿帧 / F15 镜像 / B5 构筑反应（`docs/BOSS_CINEMATIC_MANUAL_QA.md`）
+- [ ] 武器节奏手感：匕首快、重剑三段有明显蓄力、后摇可取消
+
 ## 验收记录
 
 | 日期 | 验收人 | 项目 | 结果 |
 |------|--------|------|------|
+| 2026-12-08 | AI（自动门禁） | Release 构建 / ctest 104-104 / world_validator / 函数长度 / 发布包自包含 / 桌面同步 | 全过，见上方 2026-12-08 记录 |
 | 2026-09-28 | AI（自动门禁） | Release 构建 / ctest 73-73 / world_validator / 发布包 / Release 附件 / 函数长度 | 全过，见上方 v1.12 记录 |
 | 待补 | 用户（肉眼） | 30 分钟实机路径 / 崩溃 / 选关解锁 / 视觉+音频+缩放 | 未验 |
 
