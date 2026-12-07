@@ -164,3 +164,29 @@ P6 的 CombatFocusTracker 保留为"部分缓解 + 诊断基础设施", 不再�
 - `reports/balance_report.json`（300 局测量，被最后一次 300 局对照覆盖，数字同上）
 - `game.log` 的 `[SIM-DIAG]` 段（卡死采样 + 步进回滚率）与 stdout 的 `[C4PROBE]`/`动作` 分布
 - 诊断计数器改动已提交（e39adb9），无 gameplay 行为改动。
+
+---
+
+## 2026-12-08 复核：执行层回滚已不是瓶颈
+
+> 背景：v2.0 P3-redesign 后 win_rate 已达 19.3%，本轮复核「step rollback 残留」是否仍值得修。
+
+实测 `--sim 4 --sim-seed 4242 --sim-build none`：
+
+```
+step attempts=1744 rollbacks=1   rollback_pct=0.1%
+step attempts=3980 rollbacks=25  rollback_pct=0.6%
+step attempts=2827 rollbacks=58  rollback_pct=2.1%
+step attempts=4466 rollbacks=126 rollback_pct=2.8%
+动作: move=58% atk=24%   移动分支: stand=63% approach=19% room=11% loot=5%
+```
+
+**结论**：
+
+1. 回滚率 0.1%~2.8%，与本文档 2026-11-19 记录的 1.6% 一致；CHANGELOG 里的 28.5% 是更早的历史数据，**不再代表当前代码**。
+2. 主要残留是移动分支 `stand=63%`。其中相当部分是「已在攻击距离内、等武器冷却」的合理行为；
+   代码注释记录了被实验否定的改法：曾尝试「拉开距离」风筝分支，200 局胜率 10.0%→3.5%，已回退。
+3. 看门狗仍会在部分局面强制结算（本次累计卡死 358.5s），属于 P3 已定调的「系统性残留」，
+   继续调评分必须配 500 局平衡回归，不宜盲改。
+
+**建议**：此文档保持为历史证据。若继续投入，应先由实机玩家指出具体「AI 显得蠢」的时刻，再做针对性修复。
