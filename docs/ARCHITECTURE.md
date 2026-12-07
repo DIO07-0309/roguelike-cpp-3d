@@ -11,11 +11,11 @@
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│                     RESOURCES (10 JSON)                      │
-│  buffs.json · relics.json · enemies.json · bosses.json      │
-│  dialogues.json · quests.json · endings.json                │
-│  meta_nodes.json · skills.json · items.json                 │
-│                      156 配置条目                              │
+│                     RESOURCES (27 JSON)                     │
+│  buffs · relics · enemies · bosses · dialogues · quests     │
+│  endings · meta_nodes · skills · items · weapons · biomes   │
+│  encounters · landmarks · floor_config · vfx_recipes ...    │
+│                     280+ 配置条目                            │
 └──────────────────────────┬───────────────────────────────────┘
                            │  load_*_defs()
                            ▼
@@ -154,25 +154,28 @@ Def (JSON, immutable)     ≠    Runtime (C++, mutable)
 
 ---
 
-## 四、EventBus 事件类型 (30 个)
+## 四、EventBus 事件类型 (35 个, 另有 NONE/COUNT 占位)
+
+真源: `src/game/core/event_types.h`。零引用的旧事件已删, 不再列。
 
 ```
-PLAYER        ATTACK / DAMAGED / DEAD / LEVEL_UP
-MONSTER       SPAWN / DIED
+PLAYER        DEAD / LEVEL_UP
+MONSTER       DIED / ATTACK
 BOSS          SPAWN / PHASE2 / LAST_STAND / DEAD
-ITEM          PICKUP / USE
+ITEM          PICKUP
 RELIC         GAIN
-ATTACK        EVOLVED          (G1)
-SKILL         EVOLVED          (G1)
-BOSS_RULE     ACTIVATED        (G1)
-BUFF          APPLIED / EXPIRED
-ROOM          ENTER / TRIGGER
-NPC           DIALOGUE_START / END
-QUEST         ACCEPT / COMPLETE (G2.4)
-FLOOR         ENTER / CLEAR
+ATTACK        EVOLVED              (G1)
+SKILL         EVOLVED              (G1)
+BOSS_RULE     ACTIVATED            (G1)
+QUEST         ACCEPT / COMPLETE    (G2.4)
+FLOOR         ENTER
+ROOM          LOCKED / CLEAR       (Batch 2C)
+WEAPON        STAGE_1 / STAGE_2 / SPECIAL / ATTACK_COMPLETE (G9)
+ELEMENT       FIRE_HIT / FIRE_CRITICAL / ICE_SLOW / ICE_FREEZE
+              POISON_APPLY / POISON_TICK / LEVEL_UP        (G10.3)
+BOSS_DOMAIN   ENTER / VULNERABLE_ENTER / WEAK_POINT_BREAK (F10.1)
 GAME          CLEAR / OVER
-ENDING        REACHED          (G2.5)
-META          GAIN
+ENDING        REACHED              (G2.5)
 ```
 
 ---
@@ -181,7 +184,7 @@ META          GAIN
 
 ```
 ┌──────────────────────────────────────────────────────┐
-│                   save.json (v3)                     │
+│                   save.json (v5)                     │
 │  v: floor: maxf: lv: xp: xpt: mhp: chp: atk: pd: md:│
 │  act:slash,2,1,35;   pas:iron_skin,1,0,0;           │
 │  inv:...  eqw:...  eqa:...  buf:...                  │

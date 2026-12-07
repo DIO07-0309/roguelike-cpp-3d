@@ -9,9 +9,9 @@
 |------|------|
 | 语言 | C++17（`unique_ptr` / `shared_ptr` / `std::optional` / `enum class`），组合优于继承，函数 ≤40 行规范 |
 | 图形/输入 | Raylib 5.0（窗口/绘制/输入/音频），sprite atlas + 程序化像素占位 |
-| JSON | nlohmann/json（header-only），20+ 配置文件全数据驱动 |
+| JSON | nlohmann/json（header-only），27 个配置文件全数据驱动 |
 | 构建 | CMake 3.16+ + CMakePresets + MinGW（UTF-8 编译标志），Release/Debug + 测试三配置 |
-| 测试 | GoogleTest（60 ctest 条目）+ GitHub Actions CI + `world_validator.py` 数据校验 |
+| 测试 | GoogleTest（99 ctest 条目）+ GitHub Actions CI + `world_validator.py` 数据校验 |
 | Python 工具 | `tools/`：world_validator（JSON 交叉引用）/ extract_chars（中文字体码点）/ m5_sprite_gen（像素图生成） |
 
 ## 工程与架构技术

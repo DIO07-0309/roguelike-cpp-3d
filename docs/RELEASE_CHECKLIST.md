@@ -17,7 +17,7 @@
 ### 2. 稳定性
 
 - [ ] 30 分钟实机无崩溃（crash.log 不新增）
-- [x] 60/60 ctest 全绿
+- [x] 99/99 ctest 全绿
 - [x] world_validator.py 0 errors 0 warnings
 - [x] 冒烟 20 局：无 NaN/超长局/异常胜率跳变 — exit 0 / NaN=0 / avg_floor 7.75 / F5+F10 Boss 正常击杀
 
