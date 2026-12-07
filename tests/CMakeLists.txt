@@ -126,6 +126,7 @@ add_roguelike_test(drop_tile_test world/drop_tile_test.cpp)          # A15-fix3:
 add_roguelike_test(guard_npc_test world/guard_npc_test.cpp)          # A15-Guard: 守卫 NPC 接入不变量
 add_roguelike_test(door_renderer_test world/door_renderer_test.cpp)  # Door sprites + anim
 add_roguelike_test(minimap_test     ui/minimap_test.cpp)
+add_roguelike_test(title_menu_layout_test ui/title_menu_layout_test.cpp)  # P2-UI: 菜单框必须包围全部选项
 add_roguelike_test(boss_defs_test   boss/boss_defs_test.cpp)   # B4-T1: golem boss def 加载器契约
 add_roguelike_test(action_test      combat/action_test.cpp)
 add_roguelike_test(relic_effect_test combat/relic_effect_test.cpp)

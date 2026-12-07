@@ -396,10 +396,23 @@ void TitleScene::_render_title(int sw) {
                {sw/2.0f - sw2/2, 168}, 20, 1, {200, 200, 220, 240});
 }
 
+// P2-UI: 菜单行高/项高与面板布局 (7 项「局外成长」不再溢出).
+static constexpr float kMenuRowH = 38.0f;
+static constexpr float kMenuItemH = 34.0f;
+static constexpr float kMenuTopPad = 44.0f;   // 标题
+static constexpr float kMenuHeaderGap = 28.0f; // 存档行 → 首项
+
+// 面板高度由项数推导, 保证最后一项始终在框内 (底部留 8px).
+Rectangle TitleScene::menu_panel_rect(int sw, int item_count) {
+    constexpr float pw = 360.0f;
+    const float ph = kMenuTopPad + kMenuHeaderGap + item_count * kMenuRowH + 8.0f;
+    return {sw / 2.0f - pw / 2.0f, 205.0f, pw, ph};
+}
+
 // G13: 菜单面板框 + "选 单" 标题 + 存档状态行 (返回面板 rect 供菜单项复用)
 Rectangle TitleScene::_render_menu_frame(int sw, float& y) {
-    const float pw = 360, ph = 320;
-    const Rectangle pr = {sw/2.0f - pw/2, 205, pw, ph};
+    const Rectangle pr = menu_panel_rect(sw, (int)items.size());
+    const float pw = pr.width;
     DrawRectangleRounded(pr, 0.08f, 8, {20, 20, 40, 230});
     DrawRectangleRoundedLines(pr, 0.08f, 8, 2, {100, 100, 180, 255});
 
@@ -408,7 +421,7 @@ Rectangle TitleScene::_render_menu_frame(int sw, float& y) {
     else
         DrawText("Menu", (int)pr.x + 14, (int)pr.y + 12, 24, {200, 200, 255, 255});
 
-    y = pr.y + 44;
+    y = pr.y + kMenuTopPad;
     if (g_font_loaded) {
         char buf[64];
         snprintf(buf, sizeof(buf), has_save ? "存档已存在（已解锁第%d层）" : "暂无存档", max_floor);
@@ -419,7 +432,7 @@ Rectangle TitleScene::_render_menu_frame(int sw, float& y) {
         DrawText(has_save ? "Save exists" : "No save", (int)pr.x + 60, (int)y, 16,
                  {160, 160, 160, 255});
     }
-    y += 34;
+    y += kMenuHeaderGap;
     return pr;
 }
 
@@ -435,7 +448,7 @@ void TitleScene::_render_menu_items(const Rectangle& pr, float& y) {
                           || (mi.action == "select" && !has_save);
         Color c = disabled ? Color{80, 80, 80, 255} : mi.color;
 
-        Rectangle item_rect = {(float)(pr.x + 40), y, pw - 80, 38};
+        Rectangle item_rect = {(float)(pr.x + 40), y, pw - 80, kMenuItemH};
         if (CheckCollisionPointRec(mouse, item_rect) && !disabled) {
             new_hover = i;
             DrawRectangleRounded(item_rect, 0.2f, 6, {60, 60, 110, 140});
@@ -448,7 +461,7 @@ void TitleScene::_render_menu_items(const Rectangle& pr, float& y) {
             DrawTextEx(g_font_small, txt.c_str(), {(float)(pr.x + 66), y + 8}, 20, 1, c);
         else
             DrawText(txt.c_str(), (int)pr.x + 66, (int)y + 8, 20, c);
-        y += 42;
+        y += kMenuRowH;
     }
     if (new_hover != hover_index) {
         if (new_hover >= 0 && get_tree())

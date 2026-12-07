@@ -23,6 +23,9 @@ public:
     void _input(const InputMap& input) override;
     const char* get_bgm_name() const override { return "title"; }
 
+    // P2-UI: 菜单面板布局 (项数 → 高度, 保证全部选项在框内; 纯函数可单测)
+    static Rectangle menu_panel_rect(int sw, int item_count);
+
 private:
     bool _activate(const std::string& action);  // Q4.5: 键盘/鼠标共用动作分发
     bool _open_slot_select(SlotSelectScene::Mode mode, const char* log_msg);  // G11.1: 三个选档入口共用
